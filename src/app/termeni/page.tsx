@@ -38,7 +38,10 @@ export default function Termeni() {
             Toate prețurile sunt afișate în <strong>lei (RON)</strong> și <strong>includ TVA</strong>: 11% pentru preparatele
             culinare, iar pentru celelalte produse cota legală în vigoare, înscrisă pe bonul fiscal.
           </li>
-          <li>Costul livrării nu este inclus în prețul produselor. El este afișat separat, înainte de plată.</li>
+          <li>
+            Costul livrării, dacă există, apare separat în sumarul comenzii, înainte de plată. La unele comenzi sau zone,
+            livrarea poate fi gratuită ori inclusă în preț; și asta se vede în sumar.
+          </li>
           <li>
             Fotografiile sunt orientative. Ingredientele, gramajele și alergenii fiecărui produs sunt afișate înainte de plată.
             Informații nutriționale găsești pe pagina <Link href="/valori-nutritionale">Valori nutriționale</Link>.
@@ -84,7 +87,6 @@ export default function Termeni() {
             trebuie plătită comanda îți este comunicat la plasare. O comandă neplătită până la acest termen se anulează
             automat, fără costuri pentru tine.
           </li>
-          <li><strong>La livrare sau la ridicare</strong>, cash sau cu cardul, pentru comenzile la care această opțiune este afișată.</li>
           <li>Pentru fiecare vânzare emitem documentul fiscal prevăzut de lege (bon fiscal sau factură).</li>
         </ul>
       </Sectiune>
@@ -118,6 +120,11 @@ export default function Termeni() {
             Precomenzile au un termen-limită de comandă, afișat pe pagina de comenzi (de exemplu, 20 decembrie pentru Crăciun
             și 28 decembrie pentru Revelion).
           </li>
+          <li>
+            <strong>Precomenzile se plătesc integral înainte</strong>: online cu cardul, la plasarea comenzii, sau în
+            restaurant, până la termenul comunicat, dar cel târziu la termenul de comandă. Gătim doar comenzile achitate.
+            Nu se plătește la ridicare sau la livrare.
+          </li>
           <li>Cantitățile sunt limitate pe produs și pe zi, pentru a putea găti totul proaspăt.</li>
           <li>
             Anularea și rambursarea sunt descrise în <Link href="/anulare-rambursare">Politica de anulare și rambursare</Link>.
@@ -149,9 +156,9 @@ export default function Termeni() {
 
       <Sectiune titlu="10. Reclamații">
         <p>
-          Dacă ceva nu e în regulă cu comanda, anunță-ne cât mai repede, la <a href={firma.telefonHref}>{firma.telefon}</a>{" "}
-          sau la <a href={`mailto:${firma.email}`}>{firma.email}</a>, cu numărul comenzii și, dacă se poate, o fotografie.
-          Răspundem în cel mult 14 zile. Dacă produsul nu corespunde comenzii, îl înlocuim sau îți returnăm banii.
+          Dacă ceva nu e în regulă cu comanda, sună-ne cât mai repede la <a href={firma.telefonHref}>{firma.telefon}</a>, cu
+          numărul comenzii. Dacă e nevoie, îți cerem o fotografie. Dacă produsul nu corespunde comenzii, îl înlocuim sau îți
+          returnăm banii. O reclamație scrisă o poți trimite și prin poștă, la sediul firmei; răspundem în cel mult 14 zile.
         </p>
       </Sectiune>
 

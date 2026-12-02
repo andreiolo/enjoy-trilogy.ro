@@ -50,9 +50,8 @@ export default function AnulareRambursare() {
 
       <Sectiune titlu="4. Cum anulezi">
         <p>
-          Sună-ne la <a href={firma.telefonHref}>{firma.telefon}</a> sau scrie-ne la{" "}
-          <a href={`mailto:${firma.email}`}>{firma.email}</a>, cu numărul comenzii și numele tău. Îți confirmăm anularea pe
-          email.
+          Sună-ne la <a href={firma.telefonHref}>{firma.telefon}</a>, în timpul programului, cu numărul comenzii și numele
+          tău. Îți confirmăm anularea pe loc, la telefon.
         </p>
       </Sectiune>
 
@@ -73,7 +72,8 @@ export default function AnulareRambursare() {
       <Sectiune titlu="7. Produse neconforme">
         <p>
           Dacă ai primit alt produs decât cel comandat, un produs lipsă sau un produs care nu e în regulă, anunță-ne în ziua
-          primirii, cu numărul comenzii și o fotografie. Îl înlocuim sau îți returnăm banii pentru produsul respectiv.
+          primirii, la telefon, cu numărul comenzii. Dacă e nevoie, îți cerem o fotografie. Îl înlocuim sau îți returnăm
+          banii pentru produsul respectiv.
         </p>
       </Sectiune>
 
@@ -90,8 +90,7 @@ export default function AnulareRambursare() {
 
       <Sectiune titlu="9. Întrebări">
         <p>
-          Pentru orice întrebare, ne găsești la <a href={firma.telefonHref}>{firma.telefon}</a> sau{" "}
-          <a href={`mailto:${firma.email}`}>{firma.email}</a>. Restul condițiilor sunt în{" "}
+          Pentru orice întrebare, sună-ne la <a href={firma.telefonHref}>{firma.telefon}</a>. Restul condițiilor sunt în{" "}
           <Link href="/termeni">Termeni și condiții</Link>.
         </p>
       </Sectiune>
