@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { firma } from "../date-firma";
 
 export const playfair = "var(--font-playfair), 'Playfair Display', serif";
 export const wrap = "wrap";
@@ -155,10 +156,34 @@ export function Footer() {
             <p className="text-[9px] tracking-[0.25em] uppercase text-white/20 mb-4 font-semibold">Contact</p>
             <div className="space-y-2 text-[12px] text-white/25">
               <p>Mihai Viteazu nr. 26, Vulcan</p>
-              <a href="tel:+40728385754" className="block hover:text-[var(--color-gold)] transition-colors">0728 385 754</a>
+              <a href="tel:+40728385754" className="block hover:text-[var(--color-gold)] transition-colors">+40 728 385 754</a>
               <a href="mailto:enjoy.trilogy@gmail.com" className="block hover:text-[var(--color-gold)] transition-colors">enjoy.trilogy@gmail.com</a>
               <p className="pt-1">Zilnic: 09:30 – 22:00</p>
             </div>
+          </div>
+        </div>
+
+        <div className="py-6 border-t border-white/[0.05] grid gap-4 text-[11px] text-white/35 leading-relaxed">
+          <p>
+            {firma.denumire} · CUI {firma.cui} · Reg. Com. {firma.regCom} · Sediu social: {firma.sediuSocial} · Restaurant:{" "}
+            {firma.punctDeLucru} · Tel. {firma.telefon}
+          </p>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/termeni" className="hover:text-[var(--color-gold)] transition-colors">Termeni și condiții</Link>
+            <Link href="/anulare-rambursare" className="hover:text-[var(--color-gold)] transition-colors">Anulare și rambursare</Link>
+            <Link href="/confidentialitate" className="hover:text-[var(--color-gold)] transition-colors">Confidențialitate</Link>
+            <Link href="/contact" className="hover:text-[var(--color-gold)] transition-colors">Contact și date firmă</Link>
+          </div>
+          {/* Pictogramele ANPC. De înlocuit cu imaginile oficiale de pe anpc.ro (public/images/anpc-sal.png, anpc-sol.png). */}
+          <div className="flex flex-wrap gap-3">
+            <a href="https://anpc.ro/ce-este-sal/" target="_blank" rel="noopener nofollow"
+              className="inline-flex items-center justify-center w-[200px] h-[40px] rounded border border-white/25 text-white/70 text-[10px] font-semibold tracking-[0.08em] uppercase text-center hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] transition-colors">
+              ANPC · Soluționarea alternativă a litigiilor
+            </a>
+            <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener nofollow"
+              className="inline-flex items-center justify-center w-[200px] h-[40px] rounded border border-white/25 text-white/70 text-[10px] font-semibold tracking-[0.08em] uppercase text-center hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] transition-colors">
+              SOL · Soluționarea online a litigiilor
+            </a>
           </div>
         </div>
 

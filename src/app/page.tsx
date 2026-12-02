@@ -341,6 +341,7 @@ function FullMenu() {
       </div>
 
       <p className="text-center text-[11px] text-[#1a1714]/30 leading-relaxed mt-5">
+        Toate prețurile sunt în lei și includ TVA.{" "}
         Pentru informații complete despre alergeni, descarcă{" "}
         <a href="/meniu.pdf" target="_blank" className="text-[var(--color-gold)] hover:underline">meniul în format PDF</a>
         {" "}sau întreabă ospătarul.

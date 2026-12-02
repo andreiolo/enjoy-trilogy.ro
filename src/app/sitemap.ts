@@ -21,6 +21,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.5,
     },
+    ...["termeni", "anulare-rambursare", "confidentialitate", "contact"].map((p) => ({
+      url: `https://www.enjoytrilogy.ro/${p}`,
+      lastModified: new Date("2026-12-02"),
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
     ...povestiData.map((a) => ({
       url: `https://www.enjoytrilogy.ro/povesti-din-vale/${a.slug}`,
       lastModified: new Date(a.publishedDate),
