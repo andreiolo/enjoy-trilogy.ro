@@ -35,6 +35,10 @@ export default function Confidentialitate() {
             plăți. Noi nu le primim și nu le stocăm; primim doar confirmarea plății și un cod al tranzacției.
           </li>
           <li><strong>Când ne scrii</strong> (telefon, email, WhatsApp, Facebook): datele din mesaj, ca să-ți putem răspunde.</li>
+          <li>
+            <strong>Când ceri să fii anunțat</strong> (formularul „Anunță-mă” de la Sărbători): adresa de email, ce ai bifat și
+            data, ca să te anunțăm o singură dată când pornesc comenzile de sărbători.
+          </li>
           <li><strong>Când vizitezi site-ul:</strong> date tehnice (tipul dispozitivului și al browserului, paginile vizitate), folosite pentru statistici anonime.</li>
         </ul>
         <p>
@@ -48,6 +52,7 @@ export default function Confidentialitate() {
           <li><strong>Ca să pregătim și să livrăm comanda</strong>, să te anunțăm despre ea și să rezolvăm reclamațiile: executarea contractului (art. 6 alin. (1) lit. b) GDPR).</li>
           <li><strong>Pentru evidența fiscală și contabilă</strong> (bonuri, facturi, plăți): obligație legală (art. 6 alin. (1) lit. c) GDPR).</li>
           <li><strong>Pentru siguranța plăților</strong> și prevenirea fraudelor, și pentru statistici despre site: interesul nostru legitim (art. 6 alin. (1) lit. f) GDPR).</li>
+          <li><strong>Ca să te anunțăm când pornesc comenzile de sărbători</strong>, dacă ai cerut asta în formularul „Anunță-mă”: acordul tău (art. 6 alin. (1) lit. a) GDPR). Îți trimitem un singur email.</li>
           <li><strong>Pentru oferte și noutăți</strong>, numai dacă ai fost de acord separat; îți poți retrage acordul oricând (art. 6 alin. (1) lit. a) GDPR).</li>
         </ul>
       </Sectiune>
@@ -76,6 +81,7 @@ export default function Confidentialitate() {
         <ul>
           <li><strong>Documentele fiscale și contabile</strong> (bonuri, facturi, evidența plăților): 10 ani, cât cere Legea contabilității nr. 82/1991.</li>
           <li><strong>Datele comenzii</strong> (nume, telefon, email, adresă, istoricul comenzilor): 3 ani de la ultima comandă, termenul general în care pot apărea reclamații sau pretenții.</li>
+          <li><strong>Adresa lăsată în formularul „Anunță-mă”:</strong> o ștergem după 31 decembrie 2026. Dacă ai bifat și ofertele, o păstrăm până îți retragi acordul.</li>
           <li><strong>Datele pentru oferte:</strong> până îți retragi acordul.</li>
           <li><strong>Mesajele</strong> trimise nouă: cât e nevoie ca să-ți răspundem și să rezolvăm cererea.</li>
         </ul>
