@@ -107,8 +107,8 @@ export default function Termeni() {
           </li>
           <li>Livrarea se face în intervalul ales la comandă, la adresa indicată de tine.</li>
           <li>
-            Curierul te sună când ajunge. Dacă nu răspunzi și nu ești la adresă, așteaptă 10 minute, apoi comanda se întoarce
-            la restaurant, de unde o poți ridica în aceeași zi, până la închidere. În acest caz nu se returnează banii.
+            Șoferul te sună când pornește spre tine. La adresă te așteaptă 15 minute. Dacă nu reușim să te găsim, comanda se
+            întoarce la restaurant, de unde o poți ridica în aceeași zi, până la închidere. În acest caz nu se returnează banii.
           </li>
           <li>Verifică la primire că ai primit ce ai comandat. Orice problemă ne-o poți spune imediat, la telefon.</li>
         </ul>
@@ -125,7 +125,10 @@ export default function Termeni() {
             restaurant, până la termenul comunicat, dar cel târziu la termenul de comandă. Gătim doar comenzile achitate.
             Nu se plătește la ridicare sau la livrare.
           </li>
-          <li>Cantitățile sunt limitate pe produs și pe zi, pentru a putea găti totul proaspăt.</li>
+          <li>
+            Numărul de livrări pe fiecare interval orar este limitat. Dacă un interval e ocupat, poți alege altul sau
+            ridicarea din restaurant.
+          </li>
           <li>
             Anularea și rambursarea sunt descrise în <Link href="/anulare-rambursare">Politica de anulare și rambursare</Link>.
           </li>
