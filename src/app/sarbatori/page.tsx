@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Header, Footer, CookiePopup, wrap, playfair } from "../components/SiteChrome";
-import { produseSarbatori, livrareSarbatori } from "./date-sarbatori";
+import { produseSarbatori, livrareSarbatori, categoriiSarbatori } from "./date-sarbatori";
 import { AnuntaForm } from "./AnuntaForm";
 
 // Pagina de dinainte de lansare. Deocamdată nu are niciun link pe site și nu apare în motoarele de căutare.
@@ -17,7 +17,7 @@ export default function Sarbatori() {
   return (
     <>
       <Header />
-      <main className="bg-[#f9f7f3] pb-20 pt-[72px] lg:pt-[80px]">
+      <main className="bg-[#f9f7f3] pb-28 pt-[72px] md:pb-20 lg:pt-[80px]">
         {/* Antet cu poza din restaurant */}
         <section className="relative overflow-hidden bg-[#0e0e0e]">
           <Image src="/images/trilogy-3.jpg" alt="" fill priority sizes="100vw" className="object-cover opacity-45" />
@@ -99,21 +99,46 @@ export default function Sarbatori() {
             </p>
 
             <h2 className="mt-14 text-[26px] font-bold text-[#1a1714]" style={titlu}>Ce gătim</h2>
-          </div>
+            <p className="mt-2 text-[14.5px] text-[#1a1714]/60">Apasă pe un preparat ca să afli mai multe.</p>
 
-          <div className="mx-auto mt-4 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {produseSarbatori.map((p) => (
-              <article key={p.nume} className="grid content-start gap-2 rounded-2xl border border-black/[0.08] bg-white p-5">
-                <h3 className="text-[21px] font-bold text-[#1a1714]" style={titlu}>{p.nume}</h3>
-                <p className="text-[14px] leading-[1.6] text-[#1a1714]/65">{p.descriere}</p>
-                <div className="flex flex-wrap gap-2 border-t border-black/[0.06] pt-3">
-                  {p.variante.map((v) => (
-                    <span key={v.eticheta} className="rounded-full border border-black/10 px-3 py-1 text-[13px] text-[#1a1714]/70">
-                      {v.eticheta}
-                    </span>
-                  ))}
+            {categoriiSarbatori.map((c) => (
+              <section key={c.id} className="mt-8">
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9c7a2e]">{c.titlu}</p>
+                <div className="grid gap-3 md:grid-cols-2">
+                  {produseSarbatori
+                    .filter((p) => p.categorie === c.id)
+                    .map((p) => (
+                      <details
+                        key={p.nume}
+                        className="group rounded-2xl border border-black/[0.07] bg-white shadow-[0_1px_2px_rgba(26,23,20,0.04)] open:shadow-[0_6px_24px_rgba(26,23,20,0.08)]"
+                      >
+                        <summary className="flex cursor-pointer list-none items-center gap-4 p-4 [&::-webkit-details-marker]:hidden">
+                          <span
+                            aria-hidden="true"
+                            className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#f6ecd6] to-[#e9d6ab] text-[26px] italic text-[#8a6a22]"
+                            style={titlu}
+                          >
+                            {p.nume.charAt(0)}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[18px] font-bold leading-tight text-[#1a1714]" style={titlu}>
+                              {p.nume}
+                            </span>
+                            <span className="mt-1 block text-[14px] leading-snug text-[#1a1714]/65">{p.scurt}</span>
+                            <span className="mt-1.5 block text-[12.5px] font-medium text-[#9c7a2e]">{p.marimi}</span>
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-black/10 text-[18px] leading-none text-[#1a1714]/50 transition-transform group-open:rotate-45"
+                          >
+                            +
+                          </span>
+                        </summary>
+                        <p className="px-4 pb-4 text-[14.5px] leading-[1.7] text-[#1a1714]/70 sm:pl-[88px]">{p.descriere}</p>
+                      </details>
+                    ))}
                 </div>
-              </article>
+              </section>
             ))}
           </div>
 
@@ -129,6 +154,17 @@ export default function Sarbatori() {
           </div>
         </div>
       </main>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.06] bg-white/95 backdrop-blur md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+        <div className="flex items-center gap-3 px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-semibold text-[#1a1714]">Comenzile pornesc în curând</p>
+            <p className="text-[12px] text-[#1a1714]/55">Crăciun: până pe 20 dec. · Revelion: până pe 28 dec.</p>
+          </div>
+          <a href="#anunta" className="shrink-0 rounded-full bg-[var(--color-gold)] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
+            Anunță-mă
+          </a>
+        </div>
+      </div>
       <Footer />
       <CookiePopup />
     </>
