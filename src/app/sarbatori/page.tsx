@@ -54,7 +54,7 @@ export default function Sarbatori() {
             <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl bg-[#141210] p-5 text-white sm:p-6">
               <div className="min-w-[220px] flex-1">
                 <p className="text-[18px] font-semibold">Comenzile pornesc în curând</p>
-                <p className="mt-1 text-[14px] text-white/70">Uită-te mai jos la ce gătim și la prețuri. În ziua lansării, aici apare butonul de comandă.</p>
+                <p className="mt-1 text-[14px] text-white/70">Uită-te mai jos la ce gătim. Prețurile și butonul de comandă apar aici în ziua lansării.</p>
               </div>
               <a href="#anunta" className="rounded-full bg-[var(--color-gold)] px-7 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white hover:bg-[#b8913f]">
                 Anunță-mă
@@ -106,21 +106,20 @@ export default function Sarbatori() {
               <article key={p.nume} className="grid content-start gap-2 rounded-2xl border border-black/[0.08] bg-white p-5">
                 <h3 className="text-[21px] font-bold text-[#1a1714]" style={titlu}>{p.nume}</h3>
                 <p className="text-[14px] leading-[1.6] text-[#1a1714]/65">{p.descriere}</p>
-                {p.variante.map((v) => (
-                  <div key={v.eticheta} className="flex justify-between gap-3 border-t border-black/[0.06] pt-2 text-[15px]">
-                    <span>{v.eticheta}</span>
-                    <b className="whitespace-nowrap">{v.pret} lei</b>
-                  </div>
-                ))}
-                <p className="text-[12.5px] text-[#1a1714]/55">Alergeni: {p.alergeni}</p>
+                <div className="flex flex-wrap gap-2 border-t border-black/[0.06] pt-3">
+                  {p.variante.map((v) => (
+                    <span key={v.eticheta} className="rounded-full border border-black/10 px-3 py-1 text-[13px] text-[#1a1714]/70">
+                      {v.eticheta}
+                    </span>
+                  ))}
+                </div>
               </article>
             ))}
           </div>
 
           <div className="mx-auto max-w-3xl">
             <p className="mt-4 text-[13px] text-[#1a1714]/55">
-              În bucătăria noastră se folosesc și gluten, ouă, lapte, pește, muștar, țelină, soia și sulfiți; preparatele pot conține urme.
-              Toate prețurile sunt în lei și includ TVA.
+              Prețurile, gramajele și alergenii pentru fiecare preparat apar pe pagina de comandă, în ziua lansării.
             </p>
             <div className="mt-14">
               <AnuntaForm />
