@@ -29,6 +29,7 @@ export function ComandaApp() {
   const [eroareIncarcare, setEroareIncarcare] = useState<string | null>(null);
   const [pas, setPas] = useState<Pas>(1);
   const [cos, setCos] = useState<Record<string, number>>({});
+  const [vedeCos, setVedeCos] = useState(false);
   const [deschis, setDeschis] = useState<Record<string, boolean>>({});
   const [mod, setMod] = useState<Mod | null>(null);
   const [loc, setLoc] = useState<string | null>(null);
@@ -126,7 +127,7 @@ export function ComandaApp() {
     setCos((c) => ({ ...c, [k]: Math.max(0, Math.min(50, (c[k] ?? 0) + d)) }));
     if (d > 0 && !(cos[k] ?? 0)) arata("Adăugat în coș");
   };
-  const mergi = (p: Pas) => { setPas(p); setEroare(null); window.scrollTo({ top: 0 }); };
+  const mergi = (p: Pas) => { setPas(p); setEroare(null); setVedeCos(false); window.scrollTo({ top: 0 }); };
 
   async function trimite(plata: "card" | "in_store") {
     if (!campanie || !slotId || ocupat) return;
@@ -446,12 +447,33 @@ export function ComandaApp() {
       {pas <= 3 && (
         <div className="bar">
           <div className="wrap">
+            {vedeCos && nrProduse > 0 && (
+              <div className="cosl">
+                <div className="cosh"><b>Coșul tău</b><button type="button" onClick={() => setVedeCos(false)} aria-label="Închide coșul">✕</button></div>
+                {linii.map((l) => (
+                  <div className="v" key={l.k}>
+                    <div className="l"><b>{l.p.groupName}</b>{l.p.variantLabel}<br />{lei(l.q * l.p.price)}</div>
+                    <div className="st">
+                      <button type="button" aria-label={`Scade ${l.p.groupName}`} onClick={() => adauga(l.k, -1)}>−</button>
+                      <output>{l.q}</output>
+                      <button type="button" aria-label={`Adaugă ${l.p.groupName}`} onClick={() => adauga(l.k, 1)}>+</button>
+                    </div>
+                  </div>
+                ))}
+                {taxa > 0 && <div className="cosr"><span>Livrare</span><span>{lei(taxa)}</span></div>}
+              </div>
+            )}
             {indemn && <p className="hint">{indemn}</p>}
             <div className="row">
-              <div className="t">
-                <small>{nrProduse ? `${nrProduse} ${nrProduse === 1 ? "produs" : "produse"}${pas > 1 ? zileAlese : ""}` : "Coșul e gol"}</small>
-                <b>{lei(subtotal + taxa)}</b>
-              </div>
+              {nrProduse ? (
+                <button type="button" className="t tcos" aria-expanded={vedeCos} onClick={() => setVedeCos((v) => !v)}>
+                  <small>{`${nrProduse} ${nrProduse === 1 ? "produs" : "produse"}${pas > 1 ? zileAlese : ""}`}</small>
+                  <b>{lei(subtotal + taxa)}</b>
+                  <u>{vedeCos ? "Ascunde coșul" : "Vezi coșul"}</u>
+                </button>
+              ) : (
+                <div className="t"><small>Coșul e gol</small><b>{lei(0)}</b></div>
+              )}
               <button className="go" type="button" disabled={!poateContinua} onClick={continua}>{pas === 3 ? "Mergi la plată" : "Continuă"}</button>
             </div>
           </div>

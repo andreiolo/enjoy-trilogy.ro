@@ -81,4 +81,11 @@
 .cs .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .cs .toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:15px;z-index:40;white-space:nowrap}
 .cs .loading{padding:60px 0;text-align:center;color:var(--ink2)}
+.cs .tcos{background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.cs .tcos u{display:block;font-size:14px;color:var(--gold);font-weight:600;text-underline-offset:3px;margin-top:2px}
+.cs .cosl{max-height:52vh;overflow-y:auto;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.cs .cosl .v:first-of-type{border-top:0;margin-top:0}
+.cs .cosh{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.cs .cosh button{background:none;border:0;font-size:20px;width:44px;height:44px;cursor:pointer}
+.cs .cosr{display:flex;justify-content:space-between;padding-top:10px;font-size:16px}
 @media (min-width:1024px){.cs .cats{top:80px}}
