@@ -124,6 +124,5 @@ export const produseSarbatori: ProdusSarbatori[] = [
 
 export const livrareSarbatori = [
   { localitati: "Vulcan", gratuitDeLa: 0, taxa: 0 },
-  { localitati: "Lupeni, Aninoasa, Petroșani", gratuitDeLa: 100, taxa: 20 },
-  { localitati: "Petrila, Uricani", gratuitDeLa: 150, taxa: 30 },
+  { localitati: "Lupeni, Uricani, Aninoasa, Petroșani, Petrila și Lonea", gratuitDeLa: 120, taxa: 25 },
 ];

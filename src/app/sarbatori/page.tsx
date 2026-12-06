@@ -79,7 +79,8 @@ export default function Sarbatori() {
             </p>
 
             <h2 className="mt-14 text-[26px] font-bold text-[#1a1714]" style={titlu}>Livrare în Valea Jiului</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <p className="mt-2 text-[15px] leading-[1.7] text-[#1a1714]/70">Ți le aducem acasă, oriunde în Valea Jiului.</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {livrareSarbatori.map((z) => (
                 <div key={z.localitati} className="grid content-start gap-1.5 rounded-2xl border border-black/[0.08] bg-white p-4">
                   <span className="text-[15px] font-semibold text-[#1a1714]">{z.localitati}</span>
