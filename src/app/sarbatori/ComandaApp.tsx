@@ -1,4 +1,6 @@
 "use client";
+import Image from "next/image";
+import { POZE_SARBATORI } from "./lib/poze";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./comanda.css";
@@ -208,7 +210,7 @@ export function ComandaApp() {
             <p className="cat" id={`cat-${i}`}>{cat}</p>
             {grupe.map((g) => {
               const ps = catalog.grupe.get(g)!;
-              const poza = ps.find((p) => p.imageUrl)?.imageUrl ?? null;
+              const poza = ps.find((p) => p.imageUrl)?.imageUrl ?? POZE_SARBATORI[g] ?? null;
               const scurt = ps.find((p) => p.shortDescription)?.shortDescription ?? "";
               const lung = ps.find((p) => p.description)?.description ?? scurt;
               const ref = ps.find((p) => p.allergensNote || p.allergens.length) ?? ps[0];
@@ -216,7 +218,7 @@ export function ComandaApp() {
               return (
                 <article className="card" key={g}>
                   <div className="top">
-                    <div className="ph">{poza ? <img src={poza} alt={g} loading="lazy" /> : <span aria-hidden="true">{g.charAt(0)}</span>}</div>
+                    <div className="ph">{poza ? (poza.startsWith("/") ? <Image src={poza} alt={g} width={92} height={92} sizes="92px" /> : <img src={poza} alt={g} loading="lazy" />) : <span aria-hidden="true">{g.charAt(0)}</span>}</div>
                     <div className="nm"><h3>{g}</h3>{scurt && <p>{scurt}</p>}</div>
                   </div>
                   {ps.map((p) => {
