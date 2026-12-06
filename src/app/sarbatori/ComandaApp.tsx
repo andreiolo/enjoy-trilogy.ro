@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { POZE_SARBATORI } from "./lib/poze";
+import { Telefon, telefonGol, telefonValid, telefonDeTrimis, type ValTelefon } from "./Telefon";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./comanda.css";
@@ -36,6 +37,8 @@ export function ComandaApp() {
   const [zi, setZi] = useState<string | null>(null);
   const [slotId, setSlotId] = useState<string | null>(null);
   const [client, setClient] = useState<Client>(gol);
+  const [tel, setTel] = useState<ValTelefon>(telefonGol);
+  const [sarb, setSarb] = useState<string | null>(null);
   const [termeni, setTermeni] = useState(false);
   const [oferte, setOferte] = useState(false);
   const [eroare, setEroare] = useState<string | null>(null);
@@ -127,6 +130,13 @@ export function ComandaApp() {
     setCos((c) => ({ ...c, [k]: Math.max(0, Math.min(50, (c[k] ?? 0) + d)) }));
     if (d > 0 && !(cos[k] ?? 0)) arata("Adăugat în coș");
   };
+  // Produse care acoperă ce lipsește până la livrarea gratuită: întâi cele care ajung singure, cele mai ieftine.
+  const sugestii = (lipsaLei: number): Produs[] => {
+    const toate = [...catalog.dupaCheie.values()].filter((p) => !(cos[cheie(p)] ?? 0));
+    const ajung = toate.filter((p) => p.price >= lipsaLei).sort((a, b) => a.price - b.price);
+    const unaPeGrupa = (l: Produs[]) => l.filter((p, i) => l.findIndex((x) => x.groupName === p.groupName) === i);
+    return unaPeGrupa(ajung.length ? ajung : toate.sort((a, b) => b.price - a.price)).slice(0, 3);
+  };
   // Urcă sus după ce apare pasul nou ("instant", altfel derularea lină a site-ului se oprește la jumătate).
   useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior }); }, [pas]);
   const mergi = (p: Pas) => { setPas(p); setEroare(null); setVedeCos(false); };
@@ -152,7 +162,7 @@ export function ComandaApp() {
           payment: plata,
           customer: {
             name: client.name.trim(),
-            phone: client.phone.trim(),
+            phone: telefonDeTrimis(tel),
             email: client.email.trim(),
             ...(mod === "delivery" ? { address: client.address.trim(), zone: loc ?? undefined } : {}),
             ...(client.notes.trim() ? { notes: client.notes.trim() } : {}),
@@ -178,7 +188,7 @@ export function ComandaApp() {
     if (pas === 3) {
       let m = "";
       if (!client.name.trim()) m = "Scrie numele.";
-      else if (client.phone.replace(/\D/g, "").length < 10) m = "Scrie un număr de telefon valid.";
+      else if (!telefonValid(tel)) m = "Verifică numărul de telefon: pare prea scurt sau prea lung pentru țara aleasă.";
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(client.email.trim())) m = "Scrie o adresă de e-mail validă: acolo îți trimitem confirmarea.";
       else if (mod === "delivery" && !client.address.trim()) m = "Scrie adresa de livrare.";
       else if (!termeni) m = "Bifează că ai citit Termenii și condițiile.";
@@ -189,7 +199,7 @@ export function ComandaApp() {
   const poateContinua = pas === 1 ? nrProduse > 0 : pas === 2 ? Boolean(mod && zi && slotId && (mod === "pickup" || loc)) : pas === 3;
 
   function comandaPentru(id: string) {
-    setGata(null); setZi(null); setSlotId(null); setTermeni(false); setDoar(id); mergi(1);
+    setGata(null); setZi(null); setSlotId(null); setSarb(null); setTermeni(false); setDoar(id); mergi(1);
   }
 
   // ------------------------------------------------------------------ randare
@@ -279,38 +289,64 @@ export function ComandaApp() {
                 <button key={z.name} className="opt" type="button" aria-pressed={loc === z.name} onClick={() => { setLoc(z.name); setSlotId(null); }}>{z.name}</button>
               ))}
             </div>
-            <p className="note" style={{ marginTop: 10 }}>
-              {locRand
-                ? locRand.fee === 0
-                  ? `În ${locRand.name}, livrarea e gratuită.`
-                  : locRand.freeOver != null
-                    ? `În ${locRand.name}, livrarea e gratuită de la ${lei(locRand.freeOver)}; altfel costă ${lei(locRand.fee)}.`
-                    : `În ${locRand.name}, livrarea costă ${lei(locRand.fee)}.`
-                : "Alege localitatea: vezi doar orele la care ajungem acolo."}
-            </p>
-            {locRand && taxa > 0 && locRand.freeOver != null && <p className="note" style={{ marginTop: 4 }}>Mai adaugă produse de {lei(locRand.freeOver - subtotal)} și livrarea devine gratuită.</p>}
+            {!locRand && <p className="note" style={{ marginTop: 10 }}>Alege localitatea: vezi doar orele la care ajungem acolo.</p>}
+            {locRand && taxa === 0 && (
+              <p className="gift">{locRand.fee === 0 ? `Cu drag, livrarea în ${locRand.name} e din partea noastră.` : `Cu drag, pentru comanda ta livrarea în ${locRand.name} e din partea noastră.`}</p>
+            )}
+            {locRand && taxa > 0 && locRand.freeOver != null && (
+              <div className="sug">
+                <p>Mai adaugă ceva de <b>{lei(locRand.freeOver - subtotal)}</b> și îți aducem comanda <b>gratuit</b> în {locRand.name}. Altfel, livrarea costă {lei(locRand.fee)}.</p>
+                {sugestii(locRand.freeOver - subtotal).map((p) => (
+                  <div className="v" key={cheie(p)}>
+                    <div className="l"><b>{p.groupName}</b>{p.variantLabel} · {lei(p.price)}</div>
+                    <button className="add" type="button" onClick={() => adauga(cheie(p), 1)} aria-label={`Adaugă ${p.groupName}, ${p.variantLabel}`}>Adaugă</button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {locRand && taxa > 0 && locRand.freeOver == null && <p className="note" style={{ marginTop: 10 }}>În {locRand.name}, livrarea costă {lei(locRand.fee)}.</p>}
           </>
         )}
         {mod && (mod === "pickup" || loc) && (
           <>
-            <p className="lbl">În ce zi?</p>
-            {campanii.map((c) => {
-              const zile = [...new Set(c.slots.filter((s) => s.mode === mod && (mod === "pickup" || !s.zones.length || s.zones.includes(loc!))).map((s) => s.date))].sort();
-              if (!zile.length) return null;
-              const motiv = lipsa(c);
+            {(() => {
+              const cuZile = campanii
+                .map((c) => ({ c, zile: [...new Set(c.slots.filter((x) => x.mode === mod && (mod === "pickup" || !x.zones.length || x.zones.includes(loc!))).map((x) => x.date))].sort() }))
+                .filter((x) => x.zile.length);
+              const ales = cuZile.find((x) => x.c.id === sarb) ?? (cuZile.length === 1 ? cuZile[0] : null);
               return (
-                <div key={c.id}>
-                  <p className="hol">{c.name} <small>· comenzi până pe {dataLunga(c.orderDeadline)}</small></p>
-                  <div className="days">
-                    {zile.map((d) => (
-                      <button key={d} className="opt" type="button" aria-pressed={zi === d} disabled={Boolean(motiv)} onClick={() => { setZi(d); setSlotId(null); }}>
-                        <b>{ziScurta(d)}</b>{motiv && <small>{motiv}</small>}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <>
+                  {cuZile.length > 1 && (
+                    <>
+                      <p className="lbl">Pentru ce masă?</p>
+                      <div className="big2">
+                        {cuZile.map(({ c }) => {
+                          const motiv = lipsa(c);
+                          return (
+                            <button key={c.id} className="opt" type="button" aria-pressed={ales?.c.id === c.id} disabled={Boolean(motiv)} onClick={() => { setSarb(c.id); setZi(null); setSlotId(null); }}>
+                              <b>{c.name}</b><small>{motiv ?? `comenzi până pe ${dataLunga(c.orderDeadline)}`}</small>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                  {ales && (
+                    <>
+                      <p className="lbl">În ce zi?</p>
+                      {cuZile.length === 1 && <p className="hol">{ales.c.name} <small>· comenzi până pe {dataLunga(ales.c.orderDeadline)}</small></p>}
+                      <div className="days">
+                        {ales.zile.map((d) => (
+                          <button key={d} className="opt" type="button" aria-pressed={zi === d} disabled={Boolean(lipsa(ales.c))} onClick={() => { setZi(d); setSlotId(null); }}>
+                            <b>{ziScurta(d)}</b>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </>
               );
-            })}
+            })()}
           </>
         )}
         {zi && campanie && (() => {
@@ -349,7 +385,7 @@ export function ComandaApp() {
         <p className="lead">Ca să te putem anunța și să găsim comanda.</p>
         {eroare && <p className="err" role="alert">{eroare}</p>}
         {camp("name", "Nume și prenume", "text", undefined, "name")}
-        {camp("phone", "Telefon", "tel", "07xx xxx xxx", "tel")}
+        <Telefon id="f_phone" value={tel} onChange={setTel} />
         {camp("email", "E-mail (aici primești confirmarea)", "email", undefined, "email")}
         {mod === "delivery" && camp("address", `Adresa din ${loc}`, "text", "stradă, număr, bloc, apartament", "street-address")}
         <div className="fld">
@@ -374,8 +410,21 @@ export function ComandaApp() {
     continut = (
       <>
         <button className="back" type="button" onClick={() => mergi(3)}>← Înapoi</button>
-        <h1>Cum plătești?</h1>
+        <h1>Verifică și trimite</h1>
         {eroare && <p className="err" role="alert">{eroare}</p>}
+        {campanie.payInStoreAvailable && (
+          <div className="info">
+            <b>Cum plătești: la restaurant, cash sau card</b>
+            Te rugăm să treci pe la noi până pe <b style={{ display: "inline", fontSize: "inherit", margin: 0 }}>{termen(scadent.toISOString())}</b>.
+            <ol>
+              <li>Trimiți comanda de aici și primești un număr de comandă (și pe e-mail).</li>
+              <li>La casă spui doar numărul și plătești.</li>
+              <li>Noi gătim cu drag și ți-o {mod === "delivery" ? "aducem" : "pregătim"} pe {ziLunga(s.date)}, {interval(s.start, s.end)}.</li>
+            </ol>
+            <p style={{ margin: "8px 0 0", fontSize: 14 }}>Gătim doar comenzile plătite dinainte, de aceea nu se plătește la {mod === "delivery" ? "livrare" : "ridicare"}. Mulțumim pentru înțelegere!</p>
+          </div>
+        )}
+        {campanie.payInStoreAvailable && subODi(scadent.toISOString()) && <p className="warn" style={{ margin: "0 0 14px" }}>Atenție: ai mai puțin de o zi să plătești la restaurant.</p>}
         <div className="sum">
           {linii.map((l) => (
             <div className="r" key={l.k}><span>{l.q} × {l.p.groupName}<br /><small>{l.p.variantLabel}</small></span><span>{lei(l.q * l.p.price)}</span></div>
@@ -384,22 +433,19 @@ export function ComandaApp() {
           <div className="r tt"><span>Total</span><span>{lei(subtotal + taxa)}</span></div>
           <div className="r"><small>{mod === "delivery" ? "Livrare" : "Ridicare"}: {ziScurta(s.date)}, {interval(s.start, s.end)}</small></div>
         </div>
-        <div className="pay">
-          {campanie.payInStoreAvailable && (
-            <button className="opt" type="button" disabled={ocupat} onClick={() => trimite("in_store")}>
-              Plătesc la restaurant<small>Cash sau card, la casă, până pe {termen(scadent.toISOString())}. Gătim doar comenzile plătite.</small>
-            </button>
-          )}
-          {data.onlinePayment && (
+        {campanie.payInStoreAvailable && (
+          <button className="go send" type="button" disabled={ocupat} onClick={() => trimite("in_store")}>
+            {ocupat ? "Se trimite…" : "Trimite comanda"}
+          </button>
+        )}
+        {data.onlinePayment && (
+          <div className="pay">
             <button className="opt" type="button" disabled={ocupat} onClick={() => trimite("card")}>
-              Plătesc acum cu cardul<small>Pe pagina securizată a băncii.</small>
+              {campanie.payInStoreAvailable ? "Sau plătesc acum cu cardul" : "Plătesc acum cu cardul"}<small>Pe pagina securizată a băncii.</small>
             </button>
-          )}
-          {!campanie.payInStoreAvailable && !data.onlinePayment && <p className="err">Comenzile nu se mai pot plăti în restaurant. Sună-ne la 0728 385 754.</p>}
-        </div>
-        {campanie.payInStoreAvailable && subODi(scadent.toISOString()) && <p className="warn">Atenție: ai mai puțin de o zi să plătești la restaurant.</p>}
-        {ocupat && <p className="note">Se trimite comanda…</p>}
-        <p className="note">Nu se plătește la {mod === "delivery" ? "livrare" : "ridicare"}: gătim doar comenzile plătite dinainte.</p>
+          </div>
+        )}
+        {!campanie.payInStoreAvailable && !data.onlinePayment && <p className="err">Comenzile nu se mai pot plăti în restaurant. Sună-ne la 0728 385 754.</p>}
       </>
     );
   }

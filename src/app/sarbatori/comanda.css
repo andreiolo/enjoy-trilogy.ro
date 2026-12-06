@@ -89,3 +89,18 @@
 .cs .cosh button{background:none;border:0;font-size:20px;width:44px;height:44px;cursor:pointer}
 .cs .cosr{display:flex;justify-content:space-between;padding-top:10px;font-size:16px}
 @media (min-width:1024px){.cs .cats{top:80px}}
+.cs .tel{display:flex;align-items:stretch;border:1px solid #d8cfbf;border-radius:12px;background:#fff;overflow:hidden;position:relative}
+.cs .tel:focus-within{outline:3px solid var(--gold2);outline-offset:2px}
+.cs .tel select{appearance:none;-webkit-appearance:none;position:absolute;left:0;top:0;bottom:0;width:96px;opacity:0;cursor:pointer;font-size:16px}
+.cs .tel .pref{width:96px;flex:none;display:flex;align-items:center;justify-content:center;gap:4px;font-weight:600;border-right:1px solid #e9e1d2;background:#fbf7ef;pointer-events:none}
+.cs .tel .pref::after{content:"▾";font-size:12px;color:var(--ink2)}
+.cs .tel input{border:0 !important;border-radius:0 !important;outline:none}
+.cs .sug{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.cs .sug p{margin:0 0 8px;font-size:15px}
+.cs .sug .v{margin-top:8px;padding-top:8px}
+.cs .gift{background:#eef5ea;color:var(--ok);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:10px;font-weight:500}
+.cs .info{background:#fff8e8;border:1px solid #ecdcb2;border-radius:16px;padding:14px 16px;margin:4px 0 14px;font-size:15.5px;line-height:1.5}
+.cs .info b{display:block;font-size:17px;margin-bottom:4px}
+.cs .info ol{margin:8px 0 0;padding-left:22px;list-style:decimal}
+.cs .info li{margin:2px 0}
+.cs .send{width:100%;margin-top:14px}

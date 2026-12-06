@@ -1,4 +1,5 @@
 "use client";
+import { Telefon, telefonGol, telefonDeTrimis, type ValTelefon } from "../sarbatori/Telefon";
 
 import { useEffect, useState } from "react";
 import "../sarbatori/comanda.css";
@@ -8,7 +9,7 @@ import { type ComandaMea as Comanda, interval, lei, subODi, termen, ziScurta } f
 
 export function ComandaMea() {
   const [nr, setNr] = useState("");
-  const [tel, setTel] = useState("");
+  const [tel, setTel] = useState<ValTelefon>(telefonGol);
   const [c, setC] = useState<Comanda | null>(null);
   const [laCasa, setLaCasa] = useState(false);
   const [eroare, setEroare] = useState<string | null>(null);
@@ -22,10 +23,10 @@ export function ComandaMea() {
   async function cauta(e: React.FormEvent) {
     e.preventDefault();
     setEroare(null);
-    if (!nr.trim() || !tel.trim()) { setEroare("Scrie numărul comenzii și telefonul."); return; }
+    if (!nr.trim() || !tel.numar.trim()) { setEroare("Scrie numărul comenzii și telefonul."); return; }
     setOcupat(true);
     try {
-      const r = await fetch("/api/sarbatori/comanda-mea", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ number: nr, phone: tel }) });
+      const r = await fetch("/api/sarbatori/comanda-mea", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ number: nr, phone: telefonDeTrimis(tel) }) });
       const d = await r.json();
       if (!d.ok) { setEroare(r.status === 404 ? "Nu am găsit comanda. Verifică numărul și telefonul sau sună-ne la 0728 385 754." : d.error); return; }
       setC(d.order); setLaCasa(false); window.scrollTo({ top: 0 });
@@ -40,7 +41,7 @@ export function ComandaMea() {
     setEroare(null);
     setOcupat(true);
     try {
-      const r = await fetch("/api/sarbatori/comanda-mea/plata", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ number: nr, phone: tel }) });
+      const r = await fetch("/api/sarbatori/comanda-mea/plata", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ number: nr, phone: telefonDeTrimis(tel) }) });
       const d = await r.json();
       if (!d.ok || !d.redirectUrl) { setEroare(d.error ?? "Plata online nu a putut porni."); setOcupat(false); return; }
       window.location.href = d.redirectUrl;
@@ -58,7 +59,7 @@ export function ComandaMea() {
         <p className="lead">Scrie numărul comenzii și telefonul cu care ai comandat. Numărul e în e-mailul de confirmare.</p>
         <form onSubmit={cauta} noValidate style={{ marginTop: 16 }}>
           <div className="fld"><label htmlFor="f_nr">Numărul comenzii</label><input id="f_nr" inputMode="numeric" autoComplete="off" value={nr} onChange={(e) => setNr(e.target.value)} placeholder="de exemplu 13" /></div>
-          <div className="fld"><label htmlFor="f_tel">Telefonul</label><input id="f_tel" type="tel" autoComplete="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="07xx xxx xxx" /></div>
+          <Telefon id="f_tel" label="Telefonul" value={tel} onChange={setTel} />
           {eroare && <p className="err" role="alert">{eroare}</p>}
           <button className="btn" type="submit" style={{ width: "100%" }} disabled={ocupat}>{ocupat ? "Caut…" : "Caută comanda"}</button>
         </form>
