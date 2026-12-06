@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* Familiile de fonturi (fișierele vin din pachetele @fontsource, importate în layout.tsx). */
+:root {
+  --font-fraunces: "Fraunces Variable", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-playfair: "Playfair Display", Georgia, serif;
+  --font-poppins: "Poppins", "Segoe UI", Arial, sans-serif;
+  --font-great-vibes: "Great Vibes", cursive;
+  --font-im-fell: "IM Fell English SC", Georgia, serif;
+  --font-montserrat: "Montserrat", Arial, sans-serif;
+}
+
 @theme inline {
   --font-serif: var(--font-fraunces);
   --font-mono: var(--font-mono);
