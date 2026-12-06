@@ -7,7 +7,12 @@ import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-const ENDPOINT = "https://overpass-api.de/api/interpreter";
+// Încercate în ordine; trecem la următorul dacă unul nu răspunde.
+const ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
 const OUT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../src/app/sarbatori/lib/strazi.json",
@@ -21,33 +26,49 @@ const JUDET = 'area["boundary"="administrative"]["admin_level"="4"]["name"~"Hune
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function overpass(query) {
-  for (let incercare = 1; incercare <= 6; incercare++) {
-    let res;
-    try {
-      res = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "strazi-osm-script/1.0",
-      },
-      body: new URLSearchParams({ data: query }),
-      });
-    } catch (err) {
-      const asteapta = 10_000 * incercare;
-      console.warn(`  eroare rețea (${err.cause?.code ?? err.message}), reîncerc peste ${asteapta / 1000}s…`);
-      await sleep(asteapta);
-      continue;
+  for (let incercare = 1; incercare <= 3; incercare++) {
+    for (const endpoint of ENDPOINTS) {
+      const gazda = new URL(endpoint).host;
+      let res;
+      try {
+        res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": "strazi-osm-script/1.0",
+          },
+          body: new URLSearchParams({ data: query }),
+          signal: AbortSignal.timeout(120_000),
+        });
+      } catch (err) {
+        console.warn(`  ${gazda}: eroare rețea (${err.cause?.code ?? err.name})`);
+        await sleep(3000);
+        continue;
+      }
+      if (res.ok) {
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          const eroare = text.match(/Error<\/strong>:([^<]*)/)?.[1]?.trim();
+          console.warn(`  ${gazda}: răspuns invalid${eroare ? ` (${eroare.slice(0, 120)})` : ""}`);
+          continue;
+        }
+        if (data.remark && /error|runtime/i.test(data.remark)) {
+          console.warn(`  ${gazda}: ${data.remark.slice(0, 200)}`);
+          continue;
+        }
+        return data;
+      }
+      console.warn(`  ${gazda}: HTTP ${res.status}`);
+      await sleep(3000);
     }
-    if (res.ok) return res.json();
-    if ([429, 502, 503, 504].includes(res.status)) {
-      const asteapta = 10_000 * incercare;
-      console.warn(`  HTTP ${res.status}, reîncerc peste ${asteapta / 1000}s…`);
-      await sleep(asteapta);
-      continue;
-    }
-    throw new Error(`Overpass HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    const asteapta = 15_000 * incercare;
+    console.warn(`  niciun server n-a răspuns, reîncerc peste ${asteapta / 1000}s…`);
+    await sleep(asteapta);
   }
-  throw new Error("Overpass: prea multe reîncercări");
+  throw new Error("Overpass: niciun server nu a răspuns");
 }
 
 const esc = (s) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
