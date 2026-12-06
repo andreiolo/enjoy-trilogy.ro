@@ -83,7 +83,10 @@ export default function Sarbatori() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {livrareSarbatori.map((z) => (
                 <div key={z.localitati} className="grid content-start gap-1.5 rounded-2xl border border-black/[0.08] bg-white p-4">
-                  <span className="text-[15px] font-semibold text-[#1a1714]">{z.localitati}</span>
+                  <span className="text-[15px] font-semibold text-[#1a1714]">
+                    {z.localitati}
+                    {z.detalii && <span className="block text-[12.5px] font-normal text-[#1a1714]/50">{z.detalii}</span>}
+                  </span>
                   {z.gratuitDeLa === 0 ? (
                     <b className="text-[20px] text-[#2f6b3a]">Livrare gratuită</b>
                   ) : (
