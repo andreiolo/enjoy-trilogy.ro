@@ -76,8 +76,8 @@ export const produseSarbatori: ProdusSarbatori[] = [
     scurt: "Masa pentru patru, gata pusă.",
     marimi: "pentru 4 persoane",
     descriere:
-      "Masa pentru patru, gata pusă: ceafă de porc, piept de pui, 6 mici, cârnăciori și cartofi la cuptor, cu murături și muștar alături.",
-    alergeni: "muștar, sulfiți; poate conține, din mici și cârnăciori: soia, lapte, gluten, țelină",
+      "Masa pentru patru, gata pusă: ceafă de porc, piept de pui, cârnăciori și cartofi la cuptor, cu murături și muștar alături.",
+    alergeni: "muștar, sulfiți; poate conține, din cârnăciori: soia, lapte, gluten, țelină",
     variante: [{ eticheta: "Platou pentru 4 persoane", pret: 160 }],
   },
   {
