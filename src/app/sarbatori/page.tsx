@@ -3,17 +3,39 @@ import Image from "next/image";
 import { Header, Footer, CookiePopup, wrap, playfair } from "../components/SiteChrome";
 import { produseSarbatori, livrareSarbatori, categoriiSarbatori } from "./date-sarbatori";
 import { AnuntaForm } from "./AnuntaForm";
+import { ComandaApp } from "./ComandaApp";
+import { comandaActiva } from "./lib/ordo";
 
-// Pagina de dinainte de lansare. Deocamdată nu are niciun link pe site și nu apare în motoarele de căutare.
-export const metadata: Metadata = {
-  title: "Bucate de sărbători · Restaurant Trilogy",
-  description: "Sarmale după rețete păstrate în familie, salate și platouri pentru Crăciun și Revelion, din bucătăria noastră din Vulcan.",
-  robots: { index: false, follow: false },
-};
+// Comutatorul SARBATORI_COMANDA_ACTIVA (Vercel): oprit = pagina de dinainte de lansare (ascunsă,
+// fără link, noindex); pornit = comanda de sărbători, vizibilă în meniu și în motoarele de căutare.
+export async function generateMetadata(): Promise<Metadata> {
+  const activ = comandaActiva();
+  return {
+    title: activ ? "Comandă bucate de sărbători · Restaurant Trilogy" : "Bucate de sărbători · Restaurant Trilogy",
+    description: "Sarmale după rețete păstrate în familie, salate și platouri pentru Crăciun și Revelion, din bucătăria noastră din Vulcan. Ridicare sau livrare în Valea Jiului.",
+    robots: activ ? { index: true, follow: true } : { index: false, follow: false },
+  };
+}
 
 const titlu = { fontFamily: playfair };
 
 export default function Sarbatori() {
+  if (comandaActiva()) {
+    return (
+      <>
+        <Header />
+        <div className="pt-[72px] lg:pt-[80px]">
+          <ComandaApp />
+        </div>
+        <Footer />
+        <CookiePopup />
+      </>
+    );
+  }
+  return <Teaser />;
+}
+
+function Teaser() {
   return (
     <>
       <Header />

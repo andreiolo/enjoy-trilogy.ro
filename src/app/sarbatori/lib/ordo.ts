@@ -1,0 +1,74 @@
+// Legătura site → ORDO, doar de pe serverul site-ului. Browserul nu vede niciodată
+// adresa ORDO sau cheia. Prețurile, totalurile, locurile și numărul comenzii le dă ORDO.
+//
+// Variabile de mediu (Vercel, proiectul site-ului):
+//   ORDO_API_URL        adresa ORDO (ex. https://ordo360.ro)
+//   ORDO_API_KEY        aceeași valoare ca PRECOMENZI_SITE_KEY din ORDO
+//   ORDO_SLUG           restaurantul în ORDO (ex. trilogy)
+//   ORDO_VERCEL_BYPASS  doar pe Preview: trece de protecția Vercel a ORDO-ului de test
+
+export function ordoConfigured(): boolean {
+  return Boolean(process.env.ORDO_API_URL && process.env.ORDO_API_KEY && process.env.ORDO_SLUG);
+}
+
+function base(): string {
+  return (process.env.ORDO_API_URL ?? "").trim().replace(/\/+$/, "");
+}
+
+/** Adresa publică a site-ului, pentru întoarcerea după plata cu cardul. */
+function siteBase(req: Request): string {
+  const h = req.headers;
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return host ? `${proto}://${host}` : "https://www.enjoytrilogy.ro";
+}
+
+function clientIp(req: Request): string {
+  const h = req.headers;
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+}
+
+/**
+ * Cere ceva de la ORDO (rutele publice de precomenzi ale restaurantului).
+ * Întoarce răspunsul ORDO așa cum e (status + JSON), ca să ajungă neschimbat la pagină.
+ */
+export async function ordo(req: Request, path: string, init: { method?: "GET" | "POST"; body?: unknown } = {}): Promise<Response> {
+  if (!ordoConfigured()) {
+    return Response.json({ ok: false, error: "Comenzile nu sunt încă deschise. Sună-ne la 0728 385 754." }, { status: 503 });
+  }
+  const headers: Record<string, string> = {
+    "x-ordo-site-key": process.env.ORDO_API_KEY!,
+    "x-client-ip": clientIp(req),
+    "x-site-base": siteBase(req),
+    accept: "application/json",
+  };
+  if (process.env.ORDO_VERCEL_BYPASS) headers["x-vercel-protection-bypass"] = process.env.ORDO_VERCEL_BYPASS;
+  if (init.body !== undefined) headers["content-type"] = "application/json";
+  const url = `${base()}/api/public/${encodeURIComponent(process.env.ORDO_SLUG!)}/precomenzi${path}`;
+  try {
+    const res = await fetch(url, {
+      method: init.method ?? "GET",
+      headers,
+      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+    const text = await res.text();
+    let data: unknown;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      console.error("[ordo] raspuns care nu e JSON", res.status, url, text.slice(0, 200));
+      return Response.json({ ok: false, error: "Nu am putut ajunge la sistemul de comenzi. Încearcă din nou sau sună-ne la 0728 385 754." }, { status: 502 });
+    }
+    return Response.json(data, { status: res.status, headers: { "cache-control": "no-store" } });
+  } catch (err) {
+    console.error("[ordo] eroare", url, err);
+    return Response.json({ ok: false, error: "Nu am putut ajunge la sistemul de comenzi. Încearcă din nou sau sună-ne la 0728 385 754." }, { status: 502 });
+  }
+}
+
+/** Comutatorul: SARBATORI_COMANDA_ACTIVA=true pe Vercel arată pagina de comandă în locul teaserului. */
+export function comandaActiva(): boolean {
+  return process.env.SARBATORI_COMANDA_ACTIVA === "true";
+}

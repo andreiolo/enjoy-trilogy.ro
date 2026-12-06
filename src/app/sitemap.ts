@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { povestiData } from "./povesti-data";
+import { comandaActiva } from "./sarbatori/lib/ordo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -21,6 +22,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.5,
     },
+    ...(comandaActiva()
+      ? [{ url: "https://www.enjoytrilogy.ro/sarbatori", lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.9 }]
+      : []),
     ...["termeni", "anulare-rambursare", "confidentialitate", "contact"].map((p) => ({
       url: `https://www.enjoytrilogy.ro/${p}`,
       lastModified: new Date("2026-12-02"),

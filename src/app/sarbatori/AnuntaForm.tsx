@@ -3,10 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 
-// Formularul "Anunță-mă": trimite adresa în ORDO (platforma de comenzi), care trimite
-// o singură dată e-mailul de lansare. Fără NEXT_PUBLIC_ORDO_URL nu trimite nimic și spune asta clar.
-const ORDO_URL = process.env.NEXT_PUBLIC_ORDO_URL?.replace(/\/$/, "");
-const ORDO_SLUG = process.env.NEXT_PUBLIC_ORDO_SLUG || "trilogy";
+// Formularul "Anunță-mă": trimite adresa, prin serverul site-ului, în ORDO (platforma de
+// comenzi), care trimite o singură dată e-mailul de lansare.
 
 export function AnuntaForm() {
   const [email, setEmail] = useState("");
@@ -27,14 +25,10 @@ export function AnuntaForm() {
       setMesaj({ tip: "eroare", text: "Bifează acordul ca să te putem anunța." });
       return;
     }
-    if (!ORDO_URL) {
-      setMesaj({ tip: "info", text: "Formularul se activează în curând. Până atunci, urmărește-ne pe Facebook sau sună-ne la 0728 385 754." });
-      return;
-    }
     setOcupat(true);
     setMesaj(null);
     try {
-      const r = await fetch(`${ORDO_URL}/api/public/${ORDO_SLUG}/precomenzi/anunta`, {
+      const r = await fetch("/api/sarbatori/anunta", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), launch: acord, offers: oferte, website: capcana }),
@@ -42,6 +36,8 @@ export function AnuntaForm() {
       const data = (await r.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
       if (r.ok && data?.ok) {
         setTrimis(true);
+      } else if (r.status === 503 || r.status === 404) {
+        setMesaj({ tip: "info", text: "Formularul se activează în curând. Până atunci, urmărește-ne pe Facebook sau sună-ne la 0728 385 754." });
       } else {
         setMesaj({ tip: "eroare", text: data?.error || "Nu am putut salva adresa. Încearcă din nou sau sună-ne la 0728 385 754." });
       }

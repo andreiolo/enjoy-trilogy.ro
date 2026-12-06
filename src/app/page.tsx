@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { menuData } from "./menu-data";
 import { playfair, wrap, FadeIn, Header, Footer, CookiePopup } from "./components/SiteChrome";
+import { BannerSarbatori } from "./sarbatori/BannerSarbatori";
 
 /* ─────────────── HERO ─────────────── */
 function Hero() {
@@ -462,6 +463,7 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
+        {process.env.SARBATORI_ACTIV === "true" && <BannerSarbatori />}
         <CardsSection />
 
         <Divider />
