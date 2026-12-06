@@ -127,7 +127,9 @@ export function ComandaApp() {
     setCos((c) => ({ ...c, [k]: Math.max(0, Math.min(50, (c[k] ?? 0) + d)) }));
     if (d > 0 && !(cos[k] ?? 0)) arata("Adăugat în coș");
   };
-  const mergi = (p: Pas) => { setPas(p); setEroare(null); setVedeCos(false); window.scrollTo({ top: 0 }); };
+  // Urcă sus după ce apare pasul nou ("instant", altfel derularea lină a site-ului se oprește la jumătate).
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior }); }, [pas]);
+  const mergi = (p: Pas) => { setPas(p); setEroare(null); setVedeCos(false); };
 
   async function trimite(plata: "card" | "in_store") {
     if (!campanie || !slotId || ocupat) return;
@@ -160,7 +162,7 @@ export function ComandaApp() {
         }),
       });
       const d = (await r.json()) as RaspunsComanda;
-      if (!d.ok) { setEroare(d.error); incarca(); window.scrollTo({ top: 0 }); return; }
+      if (!d.ok) { setEroare(d.error); incarca(); window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); return; }
       if (d.kind === "redirect") { window.location.href = d.redirectUrl; return; }
       setGata({ nr: nrScurt(d.orderNumber), payBy: d.payBy, total: subtotal + taxa, campanie: campanie.id });
       setCos({});
@@ -180,7 +182,7 @@ export function ComandaApp() {
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(client.email.trim())) m = "Scrie o adresă de e-mail validă: acolo îți trimitem confirmarea.";
       else if (mod === "delivery" && !client.address.trim()) m = "Scrie adresa de livrare.";
       else if (!termeni) m = "Bifează că ai citit Termenii și condițiile.";
-      if (m) { setEroare(m); window.scrollTo({ top: 0 }); return; }
+      if (m) { setEroare(m); window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); return; }
     }
     mergi((pas + 1) as Pas);
   }

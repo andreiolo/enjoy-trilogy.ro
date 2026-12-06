@@ -66,8 +66,8 @@ export const produseSarbatori: ProdusSarbatori[] = [
     scurt: "Ceafă și costiță rumenite încet, cu cârnăciori.",
     marimi: "1 kg",
     descriere:
-      "Ceafă și costiță de porc rumenite încet la cuptor, alături de cârnăciori. O încălzești acasă și toată casa miroase a sărbătoare.",
-    alergeni: "muștar; poate conține țelină, sulfiți",
+      "Ceafă și costiță de porc rumenite încet la cuptor, alături de cârnăciori.",
+    alergeni: "muștar, sulfiți; poate conține, din cârnăciori: soia, lapte, gluten, țelină",
     variante: [{ eticheta: "1 kg", pret: 110 }],
   },
   {
@@ -96,8 +96,8 @@ export const produseSarbatori: ProdusSarbatori[] = [
     scurt: "Coapte, tocate cu cuțitul, cu ceapă proaspătă.",
     marimi: "300 g sau 600 g",
     descriere:
-      "Vinete coapte, tocate cu cuțitul și bătute cu ulei până devin cremoase, cu ceapă proaspătă. Simplă și bună, pe o felie de pâine caldă.",
-    alergeni: "fără alergeni principali",
+      "Vinete coapte, tocate cu cuțitul, cremoase, cu ceapă proaspătă. Simplă și bună, ca acasă.",
+    alergeni: "poate conține: ouă, muștar",
     variante: [{ eticheta: "Caserolă de 300 g", pret: 15 }, { eticheta: "Caserolă de 600 g", pret: 27 }],
   },
   {
@@ -107,7 +107,7 @@ export const produseSarbatori: ProdusSarbatori[] = [
     marimi: "200 g sau 400 g",
     descriere:
       "Din icre de crap, pufoasă și sărată cât trebuie, cu bobițele care se simt. Nelipsită de pe masa de Revelion.",
-    alergeni: "pește; gluten, dacă se pune miez de pâine sau griș",
+    alergeni: "pește; poate conține: gluten, ouă, lapte, muștar",
     variante: [{ eticheta: "Caserolă de 200 g", pret: 25 }, { eticheta: "Caserolă de 400 g", pret: 47 }],
   },
   {
@@ -116,7 +116,7 @@ export const produseSarbatori: ProdusSarbatori[] = [
     scurt: "Cu capere și ansoa, pentru aperitiv.",
     marimi: "200 g sau 400 g",
     descriere:
-      "Ton cu maioneză, capere și ansoa, cu gust de Mediterană. Pe biscuiți sau pe pâine prăjită, la aperitiv.",
+      "Ton cu maioneză, capere și ansoa, cu gust de Mediterană. Bună de întins pe biscuiți sau pe pâine prăjită (biscuiții și pâinea nu sunt incluse).",
     alergeni: "pește, ouă, muștar, sulfiți",
     variante: [{ eticheta: "Caserolă de 200 g", pret: 25 }, { eticheta: "Caserolă de 400 g", pret: 47 }],
   },
