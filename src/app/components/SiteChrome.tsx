@@ -49,7 +49,7 @@ export function Header() {
     ["/#home", "Acasă"],
     ["/#restaurant", "Restaurant"],
     ["/#menu", "Meniu"],
-    ["/#box", "Trilogy Box"],
+    ["/trilogy-box", "Trilogy Box"],
     ["/#events", "Evenimente"],
     ["/povesti-din-vale", "Povești din Vale"],
     ["/#contact", "Contact"],
@@ -126,7 +126,7 @@ export function Footer() {
 
   const footerLinks = [
     ["/#home", "Acasă"], ["/#restaurant", "Restaurant"], ["/#menu", "Meniu"],
-    ["/#box", "Trilogy Box"], ["/#events", "Evenimente"], ["/povesti-din-vale", "Povești din Vale"], ["/#contact", "Contact"],
+    ["/trilogy-box", "Trilogy Box"], ["/#events", "Evenimente"], ["/povesti-din-vale", "Povești din Vale"], ["/#contact", "Contact"],
   ];
 
   return (

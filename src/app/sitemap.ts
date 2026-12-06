@@ -10,6 +10,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: "https://www.enjoytrilogy.ro/trilogy-box",
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
       url: "https://www.enjoytrilogy.ro/povesti-din-vale",
       lastModified: new Date(),
       changeFrequency: "weekly",
