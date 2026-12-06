@@ -104,3 +104,8 @@
 .cs .info ol{margin:8px 0 0;padding-left:22px;list-style:decimal}
 .cs .info li{margin:2px 0}
 .cs .send{width:100%;margin-top:14px}
+.cs .ac{position:relative}
+.cs .acl{list-style:none;margin:4px 0 0;padding:6px;position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:1px solid #d8cfbf;border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.12)}
+.cs .acl button{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 10px;border-radius:8px;font-size:16px;cursor:pointer;min-height:44px}
+.cs .acl button:hover,.cs .acl button:focus{background:#fbf4e4}
+.cs .ach{color:var(--ink2);font-size:13.5px}
