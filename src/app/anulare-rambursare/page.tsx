@@ -30,14 +30,17 @@ export default function AnulareRambursare() {
       <Sectiune titlu="2. Precomenzile de sărbători">
         <ul>
           <li>
-            Poți anula o precomandă <strong>până la termenul de comandă</strong> afișat pe pagina de comenzi (de exemplu, 20
-            decembrie pentru Crăciun, 28 decembrie pentru Revelion). Primești <strong>toți banii înapoi</strong>.
+            <strong>Până o plătești</strong>, poți renunța oricând, fără niciun cost: fie nu o plătești și se anulează
+            automat la termenul de plată, fie ne suni și o anulăm noi.
           </li>
           <li>
-            După acest termen, comanda nu mai poate fi anulată cu rambursare, pentru că am cumpărat deja ingredientele și am
-            început pregătirea.
+            <strong>După ce ai plătit-o</strong>, precomanda nu se mai anulează cu banii înapoi: pentru fiecare comandă plătită
+            cumpărăm ingredientele și o pregătim special pentru tine.
           </li>
-          <li>Poți schimba ziua sau ora de ridicare doar dacă mai avem loc în intervalul dorit. Sună-ne și verificăm.</li>
+          <li>
+            Și după plată poți schimba ziua sau ora (ridicare sau livrare), dacă mai avem loc în intervalul dorit. Poți trimite
+            și pe altcineva să o ridice, cu numărul comenzii. Sună-ne și verificăm.
+          </li>
         </ul>
       </Sectiune>
 

@@ -406,7 +406,7 @@ export function ComandaApp() {
         </div>
         <label className="ck">
           <input type="checkbox" checked={termeni} onChange={(e) => setTermeni(e.target.checked)} />
-          <span>Am citit <a href="/termeni" target="_blank" rel="noopener">Termenii și condițiile</a>. Înțeleg că pentru mâncarea gătită nu se aplică dreptul de retragere de 14 zile; anularea cu banii înapoi se poate face până la termenul de comandă.</span>
+          <span>Am citit <a href="/termeni" target="_blank" rel="noopener">Termenii și condițiile</a>. Înțeleg că pentru mâncarea gătită nu se aplică dreptul de retragere de 14 zile. Până la plată pot renunța oricând; după plată, precomanda nu se mai anulează cu banii înapoi (se pot schimba ziua sau ora, dacă mai sunt locuri).</span>
         </label>
         <label className="ck">
           <input type="checkbox" checked={oferte} onChange={(e) => setOferte(e.target.checked)} />
