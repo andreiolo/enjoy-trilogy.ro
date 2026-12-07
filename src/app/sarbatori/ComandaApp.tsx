@@ -367,7 +367,6 @@ export function ComandaApp() {
                 ))}
               </div>
               {toatePline && <p className="err" style={{ marginTop: 10 }}>În ziua asta nu mai avem locuri{mod === "delivery" ? ` la livrare spre ${loc}` : ""}. Alege altă zi{mod === "delivery" ? " sau ridicarea de la restaurant" : ""}.</p>}
-              {mod === "delivery" && <p className="note">Șoferul te sună când pornește spre tine.</p>}
             </>
           );
         })()}
