@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { POZE_SARBATORI } from "./lib/poze";
+import { StradaInput } from "./StradaInput";
 import { Telefon, telefonGol, telefonValid, telefonDeTrimis, type ValTelefon } from "./Telefon";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -20,8 +21,10 @@ const ALERGENI: Record<string, string> = {
 const COS = "trilogy-cos-sarbatori";
 const cheie = (p: Produs) => `${p.groupName}|${p.variantLabel}`;
 
-interface Client { name: string; phone: string; email: string; address: string; notes: string }
-const gol: Client = { name: "", phone: "", email: "", address: "", notes: "" };
+interface Client { name: string; phone: string; email: string; street: string; nr: string; notes: string }
+const gol: Client = { name: "", phone: "", email: "", street: "", nr: "", notes: "" };
+/** Adresa trimisă la ORDO: strada aleasă + numărul, blocul, apartamentul. */
+const adresa = (c: Client) => [c.street.trim(), c.nr.trim()].filter(Boolean).join(", ");
 
 type Pas = 1 | 2 | 3 | 4 | 5;
 
@@ -164,7 +167,7 @@ export function ComandaApp() {
             name: client.name.trim(),
             phone: telefonDeTrimis(tel),
             email: client.email.trim(),
-            ...(mod === "delivery" ? { address: client.address.trim(), zone: loc ?? undefined } : {}),
+            ...(mod === "delivery" ? { address: adresa(client), zone: loc ?? undefined } : {}),
             ...(client.notes.trim() ? { notes: client.notes.trim() } : {}),
           },
           termsAccepted: termeni,
@@ -190,7 +193,8 @@ export function ComandaApp() {
       if (!client.name.trim()) m = "Scrie numele.";
       else if (!telefonValid(tel)) m = "Verifică numărul de telefon: pare prea scurt sau prea lung pentru țara aleasă.";
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(client.email.trim())) m = "Scrie o adresă de e-mail validă: acolo îți trimitem confirmarea.";
-      else if (mod === "delivery" && !client.address.trim()) m = "Scrie adresa de livrare.";
+      else if (mod === "delivery" && !client.street.trim()) m = "Scrie strada pentru livrare.";
+      else if (mod === "delivery" && !client.nr.trim()) m = "Scrie numărul (și blocul, scara, apartamentul, dacă e cazul).";
       else if (!termeni) m = "Bifează că ai citit Termenii și condițiile.";
       if (m) { setEroare(m); window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); return; }
     }
@@ -387,7 +391,15 @@ export function ComandaApp() {
         {camp("name", "Nume și prenume", "text", undefined, "name")}
         <Telefon id="f_phone" value={tel} onChange={setTel} />
         {camp("email", "E-mail (aici primești confirmarea)", "email", undefined, "email")}
-        {mod === "delivery" && camp("address", `Adresa din ${loc}`, "text", "stradă, număr, bloc, apartament", "street-address")}
+        {mod === "delivery" && (
+          <>
+            <div className="fld">
+              <label htmlFor="f_street">Strada din {loc}</label>
+              <StradaInput id="f_street" localitate={loc} value={client.street} onChange={(v) => setClient((c) => ({ ...c, street: v }))} />
+            </div>
+            {camp("nr", "Număr, bloc, scară, apartament", "text", "ex. nr. 26 sau bl. 3, sc. A, ap. 12")}
+          </>
+        )}
         <div className="fld">
           <label htmlFor="f_notes">Observații (opțional)</label>
           <textarea id="f_notes" rows={2} value={client.notes} onChange={(e) => setClient({ ...client, notes: e.target.value })} />
@@ -463,7 +475,7 @@ export function ComandaApp() {
         <p className="lead">La restaurant spune doar numărul comenzii. Ți l-am trimis și pe e-mail.</p>
         <div className="box">
           {s && <div><b>{mod === "delivery" ? "Livrare" : "Ridicare"}:</b> {ziLunga(s.date)}, {interval(s.start, s.end)}</div>}
-          <div><b>{mod === "delivery" ? "Adresa" : "Unde"}:</b> {mod === "delivery" ? `${client.address.trim()}, ${loc}` : c?.pickupAddress ?? "Restaurant Trilogy, Vulcan"}</div>
+          <div><b>{mod === "delivery" ? "Adresa" : "Unde"}:</b> {mod === "delivery" ? `${adresa(client)}, ${loc}` : c?.pickupAddress ?? "Restaurant Trilogy, Vulcan"}</div>
           <div><b>Total:</b> {lei(gata.total)} · de plătit la restaurant</div>
           <div><b>Plătește până pe:</b> {termen(gata.payBy)}</div>
         </div>

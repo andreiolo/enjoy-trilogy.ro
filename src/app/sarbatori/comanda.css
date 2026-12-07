@@ -104,3 +104,7 @@
 .cs .info ol{margin:8px 0 0;padding-left:22px;list-style:decimal}
 .cs .info li{margin:2px 0}
 .cs .send{width:100%;margin-top:14px}
+.cs .strada{position:relative}
+.cs .strada-lista{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:6px 0;list-style:none;background:#fff;border:1px solid #d8cfbf;border-radius:12px;box-shadow:0 8px 24px rgba(20,18,16,.12);max-height:min(320px,50vh);overflow-y:auto}
+.cs .strada-lista li{padding:12px 14px;cursor:pointer;font-size:16px}
+.cs .strada-lista li[aria-selected="true"],.cs .strada-lista li:hover{background:var(--bg)}
