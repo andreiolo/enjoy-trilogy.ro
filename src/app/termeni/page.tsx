@@ -107,7 +107,7 @@ export default function Termeni() {
           </li>
           <li>Livrarea se face în intervalul ales la comandă, la adresa indicată de tine.</li>
           <li>
-            Șoferul te sună când pornește spre tine. La adresă te așteaptă 15 minute. Dacă nu reușim să te găsim, comanda se
+            Șoferul te sună când ajunge la adresă și te așteaptă 15 minute. Dacă nu reușim să te găsim, comanda se
             întoarce la restaurant, de unde o poți ridica în aceeași zi, până la închidere. În acest caz nu se returnează banii.
           </li>
           <li>Verifică la primire că ai primit ce ai comandat. Orice problemă ne-o poți spune imediat, la telefon.</li>

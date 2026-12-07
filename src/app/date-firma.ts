@@ -16,4 +16,4 @@ export const firma = {
 } as const;
 
 // Data ultimei actualizări a paginilor legale (afișată pe fiecare pagină).
-export const actualizatLegal = "5 decembrie 2026";
+export const actualizatLegal = "7 decembrie 2026";
