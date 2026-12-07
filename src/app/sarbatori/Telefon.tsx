@@ -2,10 +2,11 @@
 // Telefon cu țară: prefixul se alege din listă (România implicit), numărul se scrie cu sau fără 0.
 // Lungimea e limitată după țară. Valoarea trimisă: "07xxxxxxxx" pentru România, "+39..." pentru restul.
 
-export interface Tara { cod: string; nume: string; prefix: string; min: number; max: number; pastreaza0?: boolean }
+export interface Tara { cod: string; nume: string; prefix: string; min: number; max: number; pastreaza0?: boolean; inceput?: RegExp }
 
 const SUS: Tara[] = [
-  { cod: "RO", nume: "România", prefix: "40", min: 9, max: 9 },
+  // România: 7 = mobil, 2 = fix Telekom, 3 = fix alți operatori. 8 și 9 (0800, 0900) nu sunt numere de client.
+  { cod: "RO", nume: "România", prefix: "40", min: 9, max: 9, inceput: /^[237]/ },
   { cod: "IT", nume: "Italia", prefix: "39", min: 9, max: 11, pastreaza0: true },
   { cod: "GB", nume: "Marea Britanie", prefix: "44", min: 10, max: 10 },
   { cod: "DE", nume: "Germania", prefix: "49", min: 10, max: 11 },
@@ -44,9 +45,20 @@ function nationale(v: ValTelefon): string {
   if (!t.pastreaza0) d = d.replace(/^0+/, "");
   return d;
 }
+/** De ce nu e bun numărul (mesaj pentru client), sau null dacă e bun. */
+export function telefonProblema(v: ValTelefon): string | null {
+  const t = tara(v.tara); const d = nationale(v);
+  if (!d) return "Scrie numărul de telefon.";
+  if (t.cod === "RO") {
+    if (t.inceput && !t.inceput.test(d)) return "Verifică numărul de telefon: un număr din România începe cu 07, 02 sau 03.";
+    if (d.length !== t.max) return "Verifică numărul de telefon: un număr din România are 10 cifre, de exemplu 0722 123 456.";
+    return null;
+  }
+  if (d.length < t.min || d.length > t.max) return "Verifică numărul de telefon: pare prea scurt sau prea lung pentru țara aleasă.";
+  return null;
+}
 export function telefonValid(v: ValTelefon): boolean {
-  const t = tara(v.tara); const n = nationale(v).length;
-  return n >= t.min && n <= t.max;
+  return telefonProblema(v) === null;
 }
 /** Ce trimitem la ORDO. */
 export function telefonDeTrimis(v: ValTelefon): string {
@@ -72,7 +84,12 @@ export function Telefon({ id, value, onChange, label = "Telefon" }: { id: string
           placeholder={t.cod === "RO" ? "0722 123 456" : "număr de telefon"}
           onChange={(e) => {
             // Doar cifre, cel mult câte are un număr din țara aleasă (+1 dacă începe cu 0).
-            const d = e.target.value.replace(/\D/g, "");
+            let d = e.target.value.replace(/\D/g, "");
+            // Lipit sau completat automat cu prefixul țării (+40 722…, 0040 722…): îl scoatem.
+            const plus = e.target.value.trim().startsWith("+");
+            if (d.startsWith("00" + t.prefix)) d = d.slice(2 + t.prefix.length);
+            else if (plus && d.length > t.prefix.length && d.startsWith(t.prefix)) d = d.slice(t.prefix.length);
+            else if (plus && t.prefix.startsWith(d)) { onChange({ ...value, numar: "+" + d }); return; } // încă scrie prefixul
             const cu0 = d.startsWith("0") && !t.pastreaza0 ? 1 : 0;
             onChange({ ...value, numar: d.slice(0, t.max + cu0) });
           }}

@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { POZE_SARBATORI } from "./lib/poze";
 import { StradaInput } from "./StradaInput";
-import { Telefon, telefonGol, telefonValid, telefonDeTrimis, type ValTelefon } from "./Telefon";
+import { Telefon, telefonGol, telefonProblema, telefonDeTrimis, type ValTelefon } from "./Telefon";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./comanda.css";
@@ -191,7 +191,8 @@ export function ComandaApp() {
     if (pas === 3) {
       let m = "";
       if (!client.name.trim()) m = "Scrie numele.";
-      else if (!telefonValid(tel)) m = "Verifică numărul de telefon: pare prea scurt sau prea lung pentru țara aleasă.";
+      else if (!/\p{L}.*\p{L}/u.test(client.name)) m = "Scrie numele și prenumele, cu litere.";
+      else if (telefonProblema(tel)) m = telefonProblema(tel)!;
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(client.email.trim())) m = "Scrie o adresă de e-mail validă: acolo îți trimitem confirmarea.";
       else if (mod === "delivery" && !client.street.trim()) m = "Scrie strada pentru livrare.";
       else if (mod === "delivery" && !client.nr.trim()) m = "Scrie numărul (și blocul, scara, apartamentul, dacă e cazul).";
