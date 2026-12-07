@@ -44,11 +44,13 @@ function cauta(lista: string[], text: string): string[] {
   return rez.sort((a, b) => a.scor - b.scor || a.s.localeCompare(b.s, "ro")).slice(0, 8).map((r) => r.s);
 }
 
-export function StradaInput({ id, localitate, value, onChange }: {
+export function StradaInput({ id, localitate, value, onChange, urmatorul }: {
   id: string;
   localitate: string | null;
   value: string;
   onChange: (v: string) => void;
+  /** id-ul câmpului în care trece cursorul după ce alege o stradă din listă (ex. numărul). */
+  urmatorul?: string;
 }) {
   const lista = useMemo(() => strazi(localitate), [localitate]);
   const [deschis, setDeschis] = useState(false);
@@ -59,11 +61,13 @@ export function StradaInput({ id, localitate, value, onChange }: {
     return r.length === 1 && r[0] === value ? [] : r;
   }, [lista, value]);
   const arata = deschis && sugestii.length > 0;
+  const negasita = lista.length > 0 && faraPrefix(normal(value)).length >= 3 && !sugestii.length && !lista.includes(value);
 
   const alege = (s: string) => {
     onChange(s);
     setDeschis(false);
     setActiv(-1);
+    if (urmatorul) document.getElementById(urmatorul)?.focus();
   };
 
   return (
@@ -113,6 +117,7 @@ export function StradaInput({ id, localitate, value, onChange }: {
           ))}
         </ul>
       )}
+      {negasita && <small className="strada-nu">Nu o găsim în listă, dar e în regulă: scrie-o întreagă.</small>}
     </div>
   );
 }

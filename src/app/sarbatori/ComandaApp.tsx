@@ -395,7 +395,7 @@ export function ComandaApp() {
           <>
             <div className="fld">
               <label htmlFor="f_street">Strada din {loc}</label>
-              <StradaInput id="f_street" localitate={loc} value={client.street} onChange={(v) => setClient((c) => ({ ...c, street: v }))} />
+              <StradaInput id="f_street" urmatorul="f_nr" localitate={loc} value={client.street} onChange={(v) => setClient((c) => ({ ...c, street: v }))} />
             </div>
             {camp("nr", "Număr, bloc, scară, apartament", "text", "ex. nr. 26 sau bl. 3, sc. A, ap. 12")}
           </>
