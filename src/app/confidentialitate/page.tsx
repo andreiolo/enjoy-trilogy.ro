@@ -109,8 +109,8 @@ export default function Confidentialitate() {
       <Sectiune titlu="7. Cookie-uri">
         <p>
           Site-ul folosește doar ce e necesar ca să funcționeze și statistici de bază despre vizite (Vercel Analytics). La
-          prima vizită îți cerem acordul printr-un mesaj, iar alegerea ta e păstrată în browserul tău. O poți schimba ștergând
-          datele site-ului din setările browserului; mesajul va apărea din nou.
+          prima vizită îți cerem acordul printr-un mesaj, iar alegerea ta e păstrată în browserul tău. O poți schimba oricând
+          din linkul „Setări cookie” din subsolul paginii: mesajul apare din nou și alegi iar.
         </p>
       </Sectiune>
 

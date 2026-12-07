@@ -533,6 +533,10 @@ export default function Home() {
                   </div>
                 ))}
               </div>
+
+              <a href="/trilogy-box" className="inline-flex items-center gap-2 mt-5 text-[13px] font-semibold text-[var(--color-gold)] hover:underline">
+                Vezi meniul zilei și ce am gătit recent →
+              </a>
             </div>
           }
         />

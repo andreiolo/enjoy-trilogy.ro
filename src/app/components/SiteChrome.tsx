@@ -50,7 +50,7 @@ export function Header() {
     ...(process.env.SARBATORI_ACTIV === "true" ? [["/sarbatori", "Sărbători"]] : []),
     ["/#restaurant", "Restaurant"],
     ["/#menu", "Meniu"],
-    ["/#box", "Trilogy Box"],
+    ["/trilogy-box", "Trilogy Box"],
     ["/#events", "Evenimente"],
     ["/povesti-din-vale", "Povești din Vale"],
     ["/#contact", "Contact"],
@@ -121,13 +121,18 @@ export function Header() {
 }
 
 /* ─────────────── FOOTER ─────────────── */
+// Logo-urile Visa și Mastercard de la bancă (Raiffeisen). Când le primiți, puneți
+// fișierul în public/images/ și scrieți aici calea, de ex. "/images/visa-mastercard.png".
+// Cât timp e null, în subsol nu apare nimic în locul lor.
+const LOGO_CARDURI: string | null = null;
+
 export function Footer() {
   const [year, setYear] = useState(2026);
   useEffect(() => setYear(new Date().getFullYear()), []);
 
   const footerLinks = [
     ["/#home", "Acasă"], ["/#restaurant", "Restaurant"], ["/#menu", "Meniu"],
-    ["/#box", "Trilogy Box"], ["/#events", "Evenimente"], ["/povesti-din-vale", "Povești din Vale"], ["/#contact", "Contact"],
+    ["/trilogy-box", "Trilogy Box"], ["/#events", "Evenimente"], ["/povesti-din-vale", "Povești din Vale"], ["/#contact", "Contact"],
   ];
 
   return (
@@ -174,17 +179,15 @@ export function Footer() {
             <Link href="/anulare-rambursare" className="hover:text-[var(--color-gold)] transition-colors">Anulare și rambursare</Link>
             <Link href="/confidentialitate" className="hover:text-[var(--color-gold)] transition-colors">Confidențialitate</Link>
             <Link href="/contact" className="hover:text-[var(--color-gold)] transition-colors">Contact și date firmă</Link>
+            <CookieSettingsButton className="hover:text-[var(--color-gold)] transition-colors cursor-pointer text-left" />
           </div>
-          {/* Pictogramele ANPC. De înlocuit cu imaginile oficiale de pe anpc.ro (public/images/anpc-sal.png, anpc-sol.png). */}
-          <div className="flex flex-wrap gap-3">
-            <a href="https://anpc.ro/ce-este-sal/" target="_blank" rel="noopener nofollow"
-              className="inline-flex items-center justify-center w-[200px] h-[40px] rounded border border-white/25 text-white/70 text-[10px] font-semibold tracking-[0.08em] uppercase text-center hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] transition-colors">
-              ANPC · Soluționarea alternativă a litigiilor
+          <div className="flex flex-wrap items-center gap-3">
+            <a href="https://anpc.ro/ce-este-sal/" target="_blank" rel="noopener nofollow" className="block rounded-[3px] overflow-hidden bg-white hover:opacity-90 transition-opacity">
+              <Image src="/images/anpc-sal.png" alt="ANPC – Soluționarea alternativă a litigiilor" width={201} height={50} className="block w-[201px] h-[50px]" unoptimized />
             </a>
-            <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener nofollow"
-              className="inline-flex items-center justify-center w-[200px] h-[40px] rounded border border-white/25 text-white/70 text-[10px] font-semibold tracking-[0.08em] uppercase text-center hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] transition-colors">
-              SOL · Soluționarea online a litigiilor
-            </a>
+            {LOGO_CARDURI && (
+              <Image src={LOGO_CARDURI} alt="Plăți cu cardul Visa și Mastercard" width={213} height={40} className="block h-[40px] w-auto rounded-[3px]" unoptimized />
+            )}
           </div>
         </div>
 
@@ -204,10 +207,27 @@ export function Footer() {
 }
 
 /* ─────────────── COOKIE ─────────────── */
+const COOKIE_KEY = "trilogy_cookie_consent";
+const COOKIE_SETTINGS_EVENT = "trilogy:cookie-settings";
+
+/* Șterge alegerea salvată și redeschide mesajul despre cookie-uri. */
+export function CookieSettingsButton({ className = "" }: { className?: string }) {
+  const reopen = () => {
+    try { localStorage.removeItem(COOKIE_KEY); } catch {}
+    window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT));
+  };
+  return <button type="button" onClick={reopen} className={className}>Setări cookie</button>;
+}
+
 export function CookiePopup() {
   const [show, setShow] = useState(false);
-  useEffect(() => { try { if (!localStorage.getItem("trilogy_cookie_consent")) setShow(true); } catch {} }, []);
-  const accept = (v: string) => { try { localStorage.setItem("trilogy_cookie_consent", v); } catch {} setShow(false); };
+  useEffect(() => {
+    try { if (!localStorage.getItem(COOKIE_KEY)) setShow(true); } catch {}
+    const open = () => setShow(true);
+    window.addEventListener(COOKIE_SETTINGS_EVENT, open);
+    return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, open);
+  }, []);
+  const accept = (v: string) => { try { localStorage.setItem(COOKIE_KEY, v); } catch {} setShow(false); };
   if (!show) return null;
 
   return (
