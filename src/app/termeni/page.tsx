@@ -43,7 +43,8 @@ export default function Termeni() {
             livrarea poate fi gratuită ori inclusă în preț; și asta se vede în sumar.
           </li>
           <li>
-            Fotografiile sunt orientative. Ingredientele, gramajele și alergenii fiecărui produs sunt afișate înainte de plată.
+            Fotografiile sunt cu titlu de prezentare: preparatele primite pot arăta diferit (aranjare, culoare, vase,
+            garnituri decorative). Ce primești sunt ingredientele, cantitățile și alergenii afișați la fiecare produs înainte de plată.
             Informații nutriționale găsești pe pagina <Link href="/valori-nutritionale">Valori nutriționale</Link>.
           </li>
           <li>

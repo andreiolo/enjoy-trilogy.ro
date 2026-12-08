@@ -220,6 +220,7 @@ export function ComandaApp() {
       <>
         <h1>Ce pui pe masa de sărbători?</h1>
         <p className="lead">Apasă „Adaugă” la ce îți dorești. Ziua și ora le alegi la pasul următor.</p>
+        <p className="note" style={{ marginTop: -6 }}>Imaginile sunt cu titlu de prezentare; preparatele pot arăta diferit.</p>
         <nav className="cats" aria-label="Categorii">
           {catalog.categorii.map(([cat], i) => <a key={cat} href={`#cat-${i}`}>{cat}</a>)}
         </nav>
