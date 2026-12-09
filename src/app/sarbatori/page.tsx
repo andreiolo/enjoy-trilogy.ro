@@ -14,6 +14,17 @@ export async function generateMetadata(): Promise<Metadata> {
     title: activ ? "Comandă bucate de sărbători · Restaurant Trilogy" : "Bucate de sărbători · Restaurant Trilogy",
     description: "Sarmale după rețete păstrate în familie, salate și platouri pentru Crăciun și Revelion, din bucătăria noastră din Vulcan. Ridicare sau livrare în Valea Jiului.",
     robots: activ ? { index: true, follow: true } : { index: false, follow: false },
+    // Previzualizarea linkului pe Facebook, WhatsApp, Messenger (metadata se îmbină superficial:
+    // openGraph de aici îl înlocuiește complet pe cel din layout, deci e scris întreg).
+    openGraph: {
+      title: "Bucate de sărbători, gata făcute de noi · Restaurant Trilogy",
+      description: "Sarmale, salate, piftie, friptură și Platoul XL. Comenzi până pe 20 decembrie, ridicare din Vulcan sau livrare în Valea Jiului.",
+      url: "https://www.enjoytrilogy.ro/sarbatori",
+      siteName: "Restaurant Trilogy",
+      images: [{ url: "https://www.enjoytrilogy.ro/images/sarbatori/og-sarbatori.jpg", width: 1200, height: 630, alt: "Bucate de sărbători de la Restaurant Trilogy" }],
+      locale: "ro_RO",
+      type: "website",
+    },
   };
 }
 
