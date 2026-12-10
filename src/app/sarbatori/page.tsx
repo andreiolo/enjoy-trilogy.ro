@@ -8,20 +8,40 @@ import { comandaActiva } from "./lib/ordo";
 
 // Comutatorul SARBATORI_COMANDA_ACTIVA (Vercel): oprit = pagina de dinainte de lansare (ascunsă,
 // fără link, noindex); pornit = comanda de sărbători, vizibilă în meniu și în motoarele de căutare.
-export async function generateMetadata(): Promise<Metadata> {
+// Previzualizarea linkului (Facebook, WhatsApp, Messenger) pentru fiecare postare: Facebook ține
+// minte o poză pe adresă, așa că fiecare vizual are adresa lui, de ex. /sarbatori?p=livrare.
+// Pagina e aceeași. Un vizual nou: imaginea 1200×630 în public/images/sarbatori/ + o linie aici.
+const PREVIZUALIZARI: Record<string, { image: string; title: string; description: string }> = {
+  livrare: {
+    image: "og-livrare.jpg",
+    title: "Ți le aducem acasă, în toată Valea Jiului · Restaurant Trilogy",
+    description: "Bucate de sărbători livrate pe 23 și 24 decembrie. Gratuit în Vulcan, iar în restul Văii Jiului de la 120 lei. Comenzi până pe 20 decembrie.",
+  },
+};
+const IMPLICIT = {
+  image: "og-sarbatori.jpg",
+  title: "Bucate de sărbători, gata făcute de noi · Restaurant Trilogy",
+  description: "Sarmale, salate, piftie, friptură și Platoul XL. Comenzi până pe 20 decembrie, ridicare din Vulcan sau livrare în Valea Jiului.",
+};
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }): Promise<Metadata> {
   const activ = comandaActiva();
+  const p = (await searchParams).p;
+  const cheie = typeof p === "string" && Object.hasOwn(PREVIZUALIZARI, p) ? p : null;
+  const v = cheie ? PREVIZUALIZARI[cheie] : IMPLICIT;
   return {
     title: activ ? "Comandă bucate de sărbători · Restaurant Trilogy" : "Bucate de sărbători · Restaurant Trilogy",
     description: "Sarmale după rețete păstrate în familie, salate și platouri pentru Crăciun și Revelion, din bucătăria noastră din Vulcan. Ridicare sau livrare în Valea Jiului.",
     robots: activ ? { index: true, follow: true } : { index: false, follow: false },
-    // Previzualizarea linkului pe Facebook, WhatsApp, Messenger (metadata se îmbină superficial:
-    // openGraph de aici îl înlocuiește complet pe cel din layout, deci e scris întreg).
+    // Adresa de bază rămâne cea oficială pentru Google; og:url păstrează varianta, ca Facebook să nu o înlocuiască.
+    alternates: { canonical: "https://www.enjoytrilogy.ro/sarbatori" },
+    // Metadata se îmbină superficial: openGraph de aici îl înlocuiește complet pe cel din layout.
     openGraph: {
-      title: "Bucate de sărbători, gata făcute de noi · Restaurant Trilogy",
-      description: "Sarmale, salate, piftie, friptură și Platoul XL. Comenzi până pe 20 decembrie, ridicare din Vulcan sau livrare în Valea Jiului.",
-      url: "https://www.enjoytrilogy.ro/sarbatori",
+      title: v.title,
+      description: v.description,
+      url: `https://www.enjoytrilogy.ro/sarbatori${cheie ? `?p=${cheie}` : ""}`,
       siteName: "Restaurant Trilogy",
-      images: [{ url: "https://www.enjoytrilogy.ro/images/sarbatori/og-sarbatori.jpg", width: 1200, height: 630, alt: "Bucate de sărbători de la Restaurant Trilogy" }],
+      images: [{ url: `https://www.enjoytrilogy.ro/images/sarbatori/${v.image}`, width: 1200, height: 630, alt: v.title }],
       locale: "ro_RO",
       type: "website",
     },
