@@ -76,12 +76,20 @@ export default function Termeni() {
         </ul>
       </Sectiune>
 
-      <Sectiune titlu="4. Plata">
+      <Sectiune titlu="4. Modalități de plată / Cum plătesc?">
         <ul>
           <li>
-            <strong>Online, cu cardul</strong> (Visa, Mastercard), acolo unde această opțiune este afișată. Plata se face pe
-            pagina securizată a procesatorului de plăți, cu autentificare 3D Secure. Datele cardului nu ajung la noi și nu le
-            stocăm.
+            <strong>Online prin card bancar (Visa/Mastercard/Maestro)</strong>, acolo unde această opțiune este afișată.
+            <br />
+            Magazinul online ENJOYTRILOGY.RO folosește pentru tranzacțiile online serviciile Raiffeisen Bank/EuPlatesc. Se
+            poate efectua plata online cu cardul personal sau al firmei dumneavoastră, în condiții de siguranță deplină.
+            Cardurile acceptate la plată sunt cele emise sub siglele VISA (Classic și Electron) și MASTERCARD (inclusiv
+            Maestro, dacă au cod CVV2/CVC2). Plata se bazează pe un sistem securizat de procesare a tranzacțiilor online care
+            oferă confidențialitate, siguranță și simplitate în achiziția produselor și serviciilor prin Internet. Procesarea
+            datelor de card se face în mod exclusiv prin intermediul băncii; magazinul nostru nu solicită și nu stochează
+            niciun fel de detalii referitoare la cardul dumneavoastră.
+            <br />
+            <strong>Important de știut!</strong> Pentru plățile prin card bancar nu este perceput niciun comision!
           </li>
           <li>
             <strong>În restaurant</strong>, cash sau cu cardul, acolo unde această opțiune este afișată. Termenul până la care
