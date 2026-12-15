@@ -121,10 +121,14 @@ export function Header() {
 }
 
 /* ─────────────── FOOTER ─────────────── */
-// Logo-urile Visa și Mastercard de la bancă (Raiffeisen). Când le primiți, puneți
-// fișierul în public/images/ și scrieți aici calea, de ex. "/images/visa-mastercard.png".
-// Cât timp e null, în subsol nu apare nimic în locul lor.
-const LOGO_CARDURI: string | null = null;
+// Plata cu cardul prin Raiffeisen Bank / EuPlătesc. Contractul cere, pe prima pagină:
+// bannerul Raiffeisen e-commerce (cu link spre pagina băncii, în pagină nouă), siglele
+// Visa Secure și Mastercard și un link spre ANPC. Imaginile sunt cele trimise de EuPlătesc,
+// nemodificate. Sigla Mastercard: puneți fișierul în public/images/ și scrieți aici calea.
+const BANNER_RAIFFEISEN = "/images/raiffeisen-ecommerce.png";
+const LINK_RAIFFEISEN = "https://www.raiffeisen.ro/corporatii/produse-si-servicii/acceptare-carduri/acceptare-carduri-prin-internet-e-commerce/";
+const LOGO_VISA_SECURE = "/images/visa-secure.png";
+const LOGO_MASTERCARD: string | null = "/images/mastercard-securecode.png";
 
 export function Footer() {
   const [year, setYear] = useState(2026);
@@ -185,8 +189,17 @@ export function Footer() {
             <a href="https://anpc.ro/ce-este-sal/" target="_blank" rel="noopener nofollow" className="block rounded-[3px] overflow-hidden bg-white hover:opacity-90 transition-opacity">
               <Image src="/images/anpc-sal.png" alt="ANPC – Soluționarea alternativă a litigiilor" width={201} height={50} className="block w-[201px] h-[50px]" unoptimized />
             </a>
-            {LOGO_CARDURI && (
-              <Image src={LOGO_CARDURI} alt="Plăți cu cardul Visa și Mastercard" width={213} height={40} className="block h-[40px] w-auto rounded-[3px]" unoptimized />
+            <a href="http://www.anpc.gov.ro/" target="_blank" rel="noopener nofollow" className="text-[11px] text-white/35 hover:text-[var(--color-gold)] transition-colors">
+              ANPC
+            </a>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <a href={LINK_RAIFFEISEN} target="_blank" rel="noopener" className="block rounded-[3px] overflow-hidden bg-white px-2 py-1 hover:opacity-90 transition-opacity">
+              <Image src={BANNER_RAIFFEISEN} alt="Raiffeisen Bank – plăți online cu cardul" width={1202} height={283} className="block h-[50px] w-auto" unoptimized />
+            </a>
+            <Image src={LOGO_VISA_SECURE} alt="Visa Secure" width={198} height={198} className="block h-[50px] w-auto rounded-[3px]" unoptimized />
+            {LOGO_MASTERCARD && (
+              <Image src={LOGO_MASTERCARD} alt="Mastercard SecureCode" width={520} height={300} className="block h-[50px] w-auto rounded-[3px]" unoptimized />
             )}
           </div>
         </div>
