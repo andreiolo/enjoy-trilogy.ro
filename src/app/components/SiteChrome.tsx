@@ -128,7 +128,7 @@ export function Header() {
 const BANNER_RAIFFEISEN = "/images/raiffeisen-ecommerce.png";
 const LINK_RAIFFEISEN = "https://www.raiffeisen.ro/corporatii/produse-si-servicii/acceptare-carduri/acceptare-carduri-prin-internet-e-commerce/";
 const LOGO_VISA_SECURE = "/images/visa-secure.png";
-const LOGO_MASTERCARD: string | null = null;
+const LOGO_MASTERCARD: string | null = "/images/mastercard-securecode.png";
 
 export function Footer() {
   const [year, setYear] = useState(2026);
@@ -199,7 +199,7 @@ export function Footer() {
             </a>
             <Image src={LOGO_VISA_SECURE} alt="Visa Secure" width={198} height={198} className="block h-[50px] w-auto rounded-[3px]" unoptimized />
             {LOGO_MASTERCARD && (
-              <Image src={LOGO_MASTERCARD} alt="Mastercard Identity Check" width={198} height={198} className="block h-[50px] w-auto rounded-[3px]" unoptimized />
+              <Image src={LOGO_MASTERCARD} alt="Mastercard SecureCode" width={520} height={300} className="block h-[50px] w-auto rounded-[3px]" unoptimized />
             )}
           </div>
         </div>
