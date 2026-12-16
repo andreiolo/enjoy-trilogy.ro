@@ -70,6 +70,22 @@
 .cs .sum .tt{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700;font-size:19px}
 .cs .pay{display:grid;gap:10px;margin-top:12px}
 .cs .pay .opt{font-size:17px}
+.cs .paycard{margin-top:14px;background:#fff;border:2px solid var(--gold2);border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(168,130,47,.12)}
+.cs .go.card{width:100%;min-height:58px;font-size:17px;letter-spacing:.02em;background:var(--dark);color:#fff}
+.cs .go.card:disabled{background:#8d877f}
+.cs .brands{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0 8px}
+.cs .brands .b{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:700 12px/1 Arial,sans-serif;color:var(--ink)}
+.cs .brands .visa{color:#1a1f71;font-style:italic;letter-spacing:.04em}
+.cs .brands .mc{font-weight:600;font-size:12.5px}
+.cs .brands .mc i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#eb001b;margin-right:-7px;opacity:.95}
+.cs .brands .mc i+i{background:#f79e1b;margin-right:4px}
+.cs .secure{display:flex;gap:6px;align-items:flex-start;justify-content:center;margin:0;font-size:13.5px;line-height:1.45;color:var(--ink2);text-align:left}
+.cs .secure b{color:var(--ink)}
+.cs .secure svg{flex:none;margin-top:3px;color:var(--ok)}
+.cs .instore{margin-top:6px}
+.cs .instore .opt{width:100%;font-size:16px}
+.cs .or{display:flex;align-items:center;gap:10px;color:var(--ink2);font-size:13px;text-transform:uppercase;letter-spacing:.14em;margin:14px 0 10px}
+.cs .or:before,.cs .or:after{content:"";flex:1;height:1px;background:var(--line)}
 .cs .err{color:var(--red);background:#fbeceb;border-radius:12px;padding:10px 14px;font-size:14.5px;margin:0 0 12px}
 .cs .warn{color:#8a5a00;background:#fff4d6;border-radius:12px;padding:10px 14px;font-size:14.5px;margin:12px 0 0}
 .cs .done{text-align:center;padding-top:20px}
@@ -109,3 +125,5 @@
 .cs .strada-lista li{padding:12px 14px;cursor:pointer;font-size:16px}
 .cs .strada-lista li[aria-selected="true"],.cs .strada-lista li:hover{background:var(--bg)}
 .cs .strada-nu{display:block;margin-top:6px;color:var(--ink2);font-size:13.5px}
+.cs .nou{margin:10px 0 4px;background:#fbf4e4;border:1px solid #ecd9ad;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.cs .nou b{display:inline-block;background:var(--gold2);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-right:6px;vertical-align:1px}

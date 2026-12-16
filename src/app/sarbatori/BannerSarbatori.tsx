@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { playfair, wrap } from "../components/SiteChrome";
+import { plataOnlineActiva } from "./lib/ordo";
 
 // Bannerul de pe prima pagină, doar cu comutatorul pornit (SARBATORI_COMANDA_ACTIVA).
 const POZE = [
@@ -14,7 +15,8 @@ const LOC = [
   { width: "44%", right: "8%", bottom: "0%", zIndex: 3 },
 ];
 
-export function BannerSarbatori() {
+export async function BannerSarbatori() {
+  const card = await plataOnlineActiva();
   return (
     <section className="relative overflow-hidden bg-[#141210] text-white">
       {/* lumină caldă + steluțe aurii */}
@@ -43,6 +45,12 @@ export function BannerSarbatori() {
           >
             Comandă acum <span aria-hidden="true" className="text-[18px] leading-none">→</span>
           </Link>
+          {card && (
+            <p className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 text-[13.5px] text-white/85">
+              <span className="rounded-full bg-[var(--color-gold)] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-white">Nou</span>
+              Plătești cu cardul direct pe site · card, Google Pay, Apple Pay
+            </p>
+          )}
           <p className="mt-3 text-[13px] text-white/55">Locuri limitate pe fiecare zi.</p>
         </div>
 
