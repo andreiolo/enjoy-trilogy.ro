@@ -220,6 +220,9 @@ export function ComandaApp() {
       <>
         <h1>Ce pui pe masa de sărbători?</h1>
         <p className="lead">Apasă „Adaugă” la ce îți dorești. Ziua și ora le alegi la pasul următor.</p>
+        {data.onlinePayment && (
+          <p className="nou"><b>Nou</b> Poți plăti cu cardul direct pe site: card, Google Pay sau Apple Pay, prin Raiffeisen Bank. Comanda e confirmată pe loc.</p>
+        )}
         <p className="note" style={{ marginTop: -6 }}>Imaginile sunt cu titlu de prezentare; preparatele pot arăta diferit.</p>
         <nav className="cats" aria-label="Categorii">
           {catalog.categorii.map(([cat], i) => <a key={cat} href={`#cat-${i}`}>{cat}</a>)}
@@ -425,7 +428,7 @@ export function ComandaApp() {
         <button className="back" type="button" onClick={() => mergi(3)}>← Înapoi</button>
         <h1>Verifică și trimite</h1>
         {eroare && <p className="err" role="alert">{eroare}</p>}
-        {campanie.payInStoreAvailable && (
+        {campanie.payInStoreAvailable && !data.onlinePayment && (
           <div className="info">
             <b>Cum plătești: la restaurant, cash sau card</b>
             Te rugăm să treci pe la noi până pe <b style={{ display: "inline", fontSize: "inherit", margin: 0 }}>{termen(scadent.toISOString())}</b>.
@@ -437,7 +440,7 @@ export function ComandaApp() {
             <p style={{ margin: "8px 0 0", fontSize: 14 }}>Gătim doar comenzile plătite dinainte, de aceea nu se plătește la {mod === "delivery" ? "livrare" : "ridicare"}. Mulțumim pentru înțelegere!</p>
           </div>
         )}
-        {campanie.payInStoreAvailable && subODi(scadent.toISOString()) && <p className="warn" style={{ margin: "0 0 14px" }}>Atenție: ai mai puțin de o zi să plătești la restaurant.</p>}
+        {campanie.payInStoreAvailable && !data.onlinePayment && subODi(scadent.toISOString()) && <p className="warn" style={{ margin: "0 0 14px" }}>Atenție: ai mai puțin de o zi să plătești la restaurant.</p>}
         <div className="sum">
           {linii.map((l) => (
             <div className="r" key={l.k}><span>{l.q} × {l.p.groupName}<br /><small>{l.p.variantLabel}</small></span><span>{lei(l.q * l.p.price)}</span></div>
@@ -446,17 +449,37 @@ export function ComandaApp() {
           <div className="r tt"><span>Total</span><span>{lei(subtotal + taxa)}</span></div>
           <div className="r"><small>{mod === "delivery" ? "Livrare" : "Ridicare"}: {ziScurta(s.date)}, {interval(s.start, s.end)}</small></div>
         </div>
-        {campanie.payInStoreAvailable && (
+        {data.onlinePayment && (
+          <div className="paycard">
+            <button className="go card" type="button" disabled={ocupat} onClick={() => trimite("card")}>
+              {ocupat ? "Se deschide plata…" : <>Plătește cu cardul · {lei(subtotal + taxa)}</>}
+            </button>
+            <div className="brands" aria-label="Metode acceptate: Visa, Mastercard, Google Pay, Apple Pay">
+              <span className="b visa">VISA</span>
+              <span className="b mc"><i /><i />Mastercard</span>
+              <span className="b">Google Pay</span>
+              <span className="b">Apple Pay</span>
+            </div>
+            <p className="secure">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1a5 5 0 0 0-5 5v4H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm-3 9V6a3 3 0 1 1 6 0v4H9Z" /></svg>
+              <span>Plată securizată prin <b>Raiffeisen Bank</b> · EuPlătesc. Plătești cu cardul, Google Pay sau Apple Pay; datele cardului nu ajung la noi. Comanda e confirmată pe loc.</span>
+            </p>
+          </div>
+        )}
+        {campanie.payInStoreAvailable && data.onlinePayment && (
+          <div className="instore">
+            <div className="or"><span>sau</span></div>
+            <button className="opt" type="button" disabled={ocupat} onClick={() => trimite("in_store")}>
+              Plătesc la restaurant (cash sau card)
+              <small>Trimiți comanda acum și treci pe la noi să plătești până pe {termen(scadent.toISOString())}. Gătim doar comenzile plătite dinainte, nu se plătește la {mod === "delivery" ? "livrare" : "ridicare"}.</small>
+            </button>
+            {subODi(scadent.toISOString()) && <p className="warn">Atenție: ai mai puțin de o zi să plătești la restaurant.</p>}
+          </div>
+        )}
+        {campanie.payInStoreAvailable && !data.onlinePayment && (
           <button className="go send" type="button" disabled={ocupat} onClick={() => trimite("in_store")}>
             {ocupat ? "Se trimite…" : "Trimite comanda"}
           </button>
-        )}
-        {data.onlinePayment && (
-          <div className="pay">
-            <button className="opt" type="button" disabled={ocupat} onClick={() => trimite("card")}>
-              {campanie.payInStoreAvailable ? "Sau plătesc acum cu cardul" : "Plătesc acum cu cardul"}<small>Pe pagina securizată a băncii.</small>
-            </button>
-          </div>
         )}
         {!campanie.payInStoreAvailable && !data.onlinePayment && <p className="err">Comenzile nu se mai pot plăti în restaurant. Sună-ne la 0728 385 754.</p>}
       </>

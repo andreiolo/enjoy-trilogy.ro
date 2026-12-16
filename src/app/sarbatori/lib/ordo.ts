@@ -72,3 +72,26 @@ export async function ordo(req: Request, path: string, init: { method?: "GET" | 
 export function comandaActiva(): boolean {
   return process.env.SARBATORI_COMANDA_ACTIVA === "true";
 }
+
+/**
+ * E pornită plata online cu cardul în ORDO? Pentru anunțurile de pe site (bannerul de pe prima
+ * pagină, pagina de sărbători). Rezultatul se ține 5 minute; la orice eroare răspunde „nu”,
+ * ca să nu promitem plata cu cardul când nu merge.
+ */
+export async function plataOnlineActiva(): Promise<boolean> {
+  if (!ordoConfigured()) return false;
+  try {
+    const headers: Record<string, string> = { "x-ordo-site-key": process.env.ORDO_API_KEY!, accept: "application/json" };
+    if (process.env.ORDO_VERCEL_BYPASS) headers["x-vercel-protection-bypass"] = process.env.ORDO_VERCEL_BYPASS;
+    const res = await fetch(`${base()}/api/public/${encodeURIComponent(process.env.ORDO_SLUG!)}/precomenzi`, {
+      headers,
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return false;
+    const d = (await res.json()) as { onlinePayment?: unknown };
+    return d.onlinePayment === true;
+  } catch {
+    return false;
+  }
+}
