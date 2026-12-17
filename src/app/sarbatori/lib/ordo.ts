@@ -32,7 +32,11 @@ function clientIp(req: Request): string {
  * Cere ceva de la ORDO (rutele publice de precomenzi ale restaurantului).
  * Întoarce răspunsul ORDO așa cum e (status + JSON), ca să ajungă neschimbat la pagină.
  */
-export async function ordo(req: Request, path: string, init: { method?: "GET" | "POST"; body?: unknown } = {}): Promise<Response> {
+export async function ordo(
+  req: Request,
+  path: string,
+  init: { method?: "GET" | "POST"; body?: unknown; sectiune?: "precomenzi" | "meniul-zilei" } = {}
+): Promise<Response> {
   if (!ordoConfigured()) {
     return Response.json({ ok: false, error: "Comenzile nu sunt încă deschise. Sună-ne la 0728 385 754." }, { status: 503 });
   }
@@ -44,7 +48,7 @@ export async function ordo(req: Request, path: string, init: { method?: "GET" | 
   };
   if (process.env.ORDO_VERCEL_BYPASS) headers["x-vercel-protection-bypass"] = process.env.ORDO_VERCEL_BYPASS;
   if (init.body !== undefined) headers["content-type"] = "application/json";
-  const url = `${base()}/api/public/${encodeURIComponent(process.env.ORDO_SLUG!)}/precomenzi${path}`;
+  const url = `${base()}/api/public/${encodeURIComponent(process.env.ORDO_SLUG!)}/${init.sectiune ?? "precomenzi"}${path}`;
   try {
     const res = await fetch(url, {
       method: init.method ?? "GET",
@@ -66,6 +70,11 @@ export async function ordo(req: Request, path: string, init: { method?: "GET" | 
     console.error("[ordo] eroare", url, err);
     return Response.json({ ok: false, error: "Nu am putut ajunge la sistemul de comenzi. Încearcă din nou sau sună-ne la 0728 385 754." }, { status: 502 });
   }
+}
+
+/** Comutatorul meniului zilei: MENIUL_ZILEI_COMANDA_ACTIVA=true arată „Comandă online” pe /trilogy-box. */
+export function comandaMeniulZileiActiva(): boolean {
+  return process.env.MENIUL_ZILEI_COMANDA_ACTIVA === "true";
 }
 
 /** Comutatorul: SARBATORI_COMANDA_ACTIVA=true pe Vercel arată pagina de comandă în locul teaserului. */

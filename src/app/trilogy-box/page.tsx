@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Header, Footer, CookiePopup, wrap, playfair } from "../components/SiteChrome";
 import { meniuTrilogyBox, type ZiMeniu } from "./meniu-data";
+import { comandaMeniulZileiActiva } from "../sarbatori/lib/ordo";
 
 // The menu only changes on deploy, but "today" moves: re-render hourly so the
 // page always highlights the right day.
@@ -139,7 +140,22 @@ export default function TrilogyBoxPage() {
             </div>
 
             <div>
-              <h2 className="text-[20px] sm:text-[22px] font-bold mb-2" style={{ fontFamily: playfair }}>Comandă pe WhatsApp</h2>
+              {comandaMeniulZileiActiva() && (
+                <div className="mb-8 rounded-2xl border-2 border-[var(--color-gold)] bg-white p-5">
+                  <h2 className="text-[20px] sm:text-[22px] font-bold mb-1" style={{ fontFamily: playfair }}>Comandă online</h2>
+                  <p className="text-[13px] text-[#1a1714]/60 leading-relaxed mb-4">
+                    Alegi ziua, ora și plătești cu cardul pe site sau la livrare. De azi pentru mâine, din seara de dinainte.
+                  </p>
+                  <Link
+                    href="/trilogy-box/comanda"
+                    className="flex w-full items-center justify-center rounded-full bg-[#141210] px-6 py-3.5 text-[14px] font-semibold tracking-wide text-white hover:bg-black transition-colors"
+                  >
+                    Comandă meniul zilei
+                  </Link>
+                  <p className="mt-3 text-center text-[11px] text-[#1a1714]/50">Visa · Mastercard · Google Pay · Apple Pay · plată securizată prin Raiffeisen Bank</p>
+                </div>
+              )}
+              <h2 className="text-[20px] sm:text-[22px] font-bold mb-2" style={{ fontFamily: playfair }}>{comandaMeniulZileiActiva() ? "Sau pe WhatsApp" : "Comandă pe WhatsApp"}</h2>
               <p className="text-[13px] text-[#1a1714]/60 leading-relaxed mb-5">
                 Alege orașul: se deschide WhatsApp cu mesajul gata completat. Scrii doar numele, numărul de porții, adresa și ora la
                 care vrei livrarea.
