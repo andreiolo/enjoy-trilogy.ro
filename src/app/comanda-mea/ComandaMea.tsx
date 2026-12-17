@@ -97,8 +97,27 @@ export function ComandaMea() {
         </div>
         {c.state === "due" && (
           <div className="pay">
-            {c.canPayOnline && <button className="opt" type="button" disabled={ocupat} onClick={plateste}>Plătesc acum cu cardul<small>Pe pagina securizată a băncii.</small></button>}
-            <button className="opt" type="button" onClick={() => setLaCasa(true)}>Plătesc la restaurant<small>Cash sau card, la casă{c.dueAt ? `, până pe ${termen(c.dueAt)}` : ""}.</small></button>
+            {c.canPayOnline && (
+              <div className="paycard">
+                <button className="go card" type="button" disabled={ocupat} onClick={plateste}>
+                  {ocupat ? "Se deschide plata…" : <>Plătește cu cardul · {lei(c.total)}</>}
+                </button>
+                <div className="brands" aria-label="Metode acceptate: Visa, Mastercard, Google Pay, Apple Pay">
+                  <span className="b visa">VISA</span>
+                  <span className="b mc"><i /><i />Mastercard</span>
+                  <span className="b">Google Pay</span>
+                  <span className="b">Apple Pay</span>
+                </div>
+                <p className="secure">
+                  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1a5 5 0 0 0-5 5v4H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm-3 9V6a3 3 0 1 1 6 0v4H9Z" /></svg>
+                  <span>Plată securizată prin <b>Raiffeisen Bank</b> · EuPlătesc. Plătești cu cardul, Google Pay sau Apple Pay; datele cardului nu ajung la noi. Comanda e confirmată pe loc.</span>
+                </p>
+              </div>
+            )}
+            <div className="instore">
+              {c.canPayOnline && <div className="or"><span>sau</span></div>}
+              <button className="opt" type="button" onClick={() => setLaCasa(true)}>Plătesc la restaurant<small>Cash sau card, la casă{c.dueAt ? `, până pe ${termen(c.dueAt)}` : ""}.</small></button>
+            </div>
           </div>
         )}
         {eroare && <p className="err" role="alert" style={{ marginTop: 12 }}>{eroare}</p>}
