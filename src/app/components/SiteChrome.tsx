@@ -47,7 +47,7 @@ export function Header() {
 
   const links = [
     ["/#home", "Acasă"],
-    ...(process.env.SARBATORI_ACTIV === "true" ? [["/sarbatori", "Sărbători"]] : []),
+    ...(process.env.SARBATORI_ACTIV === "true" ? [["/sarbatori", "Sărbători"], ["/comanda-mea", "Comanda mea"]] : []),
     ["/#restaurant", "Restaurant"],
     ["/#menu", "Meniu"],
     ["/trilogy-box", "Trilogy Box"],

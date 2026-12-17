@@ -45,6 +45,12 @@ export async function BannerSarbatori() {
           >
             Comandă acum <span aria-hidden="true" className="text-[18px] leading-none">→</span>
           </Link>
+          <p className="mt-3 text-[14px] text-white/75">
+            Ai comandat deja?{" "}
+            <Link href="/comanda-mea" className="font-semibold text-white underline decoration-[var(--color-gold)] underline-offset-4 hover:text-[var(--color-gold)]">
+              Comanda mea: vezi sau plătește cu cardul
+            </Link>
+          </p>
           {card && (
             <p className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 text-[13.5px] text-white/85">
               <span className="rounded-full bg-[var(--color-gold)] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-white">Nou</span>

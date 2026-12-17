@@ -220,6 +220,7 @@ export function ComandaApp() {
       <>
         <h1>Ce pui pe masa de sărbători?</h1>
         <p className="lead">Apasă „Adaugă” la ce îți dorești. Ziua și ora le alegi la pasul următor.</p>
+        <p className="lead" style={{ marginTop: 4 }}>Ai comandat deja? <a href="/comanda-mea" style={{ fontWeight: 600, textDecoration: "underline" }}>Comanda mea: vezi sau plătește cu cardul</a></p>
         {data.onlinePayment && (
           <p className="nou"><b>Nou</b> Poți plăti cu cardul direct pe site: card, Google Pay sau Apple Pay, prin Raiffeisen Bank. Comanda e confirmată pe loc.</p>
         )}
