@@ -174,13 +174,22 @@ export default function Termeni() {
         </p>
       </Sectiune>
 
-      <Sectiune titlu="11. Datele personale">
+      <Sectiune titlu="11. Contul de client">
+        <p>
+          Poți comanda și fără cont. Dacă îți faci cont („Contul meu”), intri cu un cod primit pe email sau cu Google, fără
+          parolă. Răspunzi de corectitudinea datelor din cont (nume, telefon, adrese) și de accesul la adresa ta de email.
+          Contul e gratuit și îl poți șterge oricând din „Contul meu”. Putem suspenda un cont folosit abuziv (de exemplu,
+          comenzi false repetate).
+        </p>
+      </Sectiune>
+
+      <Sectiune titlu="12. Datele personale">
         <p>
           Cum folosim datele tale este explicat în <Link href="/confidentialitate">Politica de confidențialitate</Link>.
         </p>
       </Sectiune>
 
-      <Sectiune titlu="12. Soluționarea litigiilor">
+      <Sectiune titlu="13. Soluționarea litigiilor">
         <p>
           Încercăm să rezolvăm orice nemulțumire direct și amiabil. Dacă nu reușim, te poți adresa Autorității Naționale
           pentru Protecția Consumatorilor (ANPC) sau poți folosi procedura de soluționare alternativă a litigiilor (SAL):{" "}
@@ -189,7 +198,7 @@ export default function Termeni() {
         </p>
       </Sectiune>
 
-      <Sectiune titlu="13. Modificări">
+      <Sectiune titlu="14. Modificări">
         <p>
           Putem actualiza acești termeni. Pentru fiecare comandă se aplică termenii în vigoare la data plasării ei. Data
           ultimei actualizări este afișată sus.
