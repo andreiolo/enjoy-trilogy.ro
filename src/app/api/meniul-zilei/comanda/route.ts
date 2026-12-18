@@ -1,4 +1,5 @@
-import { ordo } from "../../../sarbatori/lib/ordo";
+import { ordo, conturiActive } from "../../../sarbatori/lib/ordo";
+import { sesiuneDinCookie } from "../../../cont/sesiune";
 
 // Trimite comanda de meniul zilei la ORDO. ORDO verifică ora, prețul, comanda minimă și rezervă locul.
 export async function POST(request: Request) {
@@ -8,5 +9,7 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ ok: false, error: "Date invalide." }, { status: 400 });
   }
-  return ordo(request, "/comanda", { method: "POST", body, sectiune: "meniul-zilei" });
+  // Clientul intrat în cont: comanda apare la „Comenzile mele”.
+  const sesiune = conturiActive() ? await sesiuneDinCookie() : null;
+  return ordo(request, "/comanda", { method: "POST", body, sectiune: "meniul-zilei", sesiune });
 }

@@ -3,6 +3,12 @@ import { useEffect, useState } from "react";
 import "../../sarbatori/comanda.css";
 import { StradaInput } from "../../sarbatori/StradaInput";
 import { Telefon, telefonGol, telefonProblema, telefonDeTrimis, type ValTelefon } from "../../sarbatori/Telefon";
+import "../../cont/cont.css";
+import { api, initiala, telefonAscuns, valTelefonDin, type ContClient, type RaspunsEu } from "../../cont/contApi";
+
+const CONTURI = process.env.CONTURI_ACTIVE === "true";
+/** Coșul păstrat cât clientul intră în cont (se întoarce pe aceeași pagină). */
+const COS = "mz-cos";
 
 // Comanda meniului zilei Trilogy Box pe enjoytrilogy.ro. Datele vin din ORDO prin serverul
 // site-ului (/api/meniul-zilei/...). ORDO verifică ora, prețul, comanda minimă și locul din interval.
@@ -51,6 +57,12 @@ export function ComandaMeniulZilei() {
   const [eroare, setEroare] = useState<string | null>(null);
   const [ocupat, setOcupat] = useState(false);
   const [gata, setGata] = useState<{ numar: string; total: number } | null>(null);
+  // Contul clientului (dacă e intrat): numele, telefonul și adresele salvate.
+  const [cont, setCont] = useState<ContClient | null>(null);
+  // "" = prima adresă salvată din oraș (implicit), "alta" = adresă nouă, altfel id-ul adresei.
+  const [adresaAleasa, setAdresaAleasa] = useState<string>("");
+  const [salveazaAdresa, setSalveazaAdresa] = useState(true);
+  const [eticheta, setEticheta] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -62,26 +74,58 @@ export function ComandaMeniulZilei() {
         setData(dm);
         const prima = dm.zile.find((z) => z.deschis) ?? dm.zile[0];
         setZiua(prima?.ziua ?? null);
+        // Întors după intrarea în cont: coșul de dinainte.
+        try {
+          const salvat = JSON.parse(sessionStorage.getItem(COS) ?? "null") as { ziua: string; oras: string | null; cant: Record<Produs, number>; slot: string | null } | null;
+          sessionStorage.removeItem(COS);
+          if (salvat && dm.zile.some((z) => z.ziua === salvat.ziua && z.deschis)) {
+            setZiua(salvat.ziua);
+            setOras(salvat.oras);
+            setCant(salvat.cant);
+            setSlot(salvat.slot);
+            if (salvat.slot) setPas(3);
+          }
+        } catch {
+          /* coș vechi stricat: îl ignorăm */
+        }
       } catch {
         setEroareIncarcare("Nu am putut încărca meniul. Încearcă din nou sau sună-ne.");
       }
     })();
   }, []);
 
+  useEffect(() => {
+    if (!CONTURI) return;
+    void api<RaspunsEu>("eu").then((r) => {
+      if (!r.ok || r.cont.deCompletat) return;
+      setCont(r.cont);
+      setNume((v) => v || r.cont.nume || "");
+      setTel((v) => (v.numar ? v : valTelefonDin(r.cont.telefon)));
+      setEmail((v) => v || r.cont.email || "");
+    });
+  }, []);
+
+  function intraInCont() {
+    sessionStorage.setItem(COS, JSON.stringify({ ziua, oras, cant, slot }));
+    window.location.assign("/cont?inapoi=/trilogy-box/comanda");
+  }
+
   const zi = data?.zile.find((z) => z.ziua === ziua) ?? null;
+  const adreseOras = cont?.adrese.filter((a) => a.oras === oras) ?? [];
+  const salvata = adresaAleasa === "alta" ? null : adreseOras.find((a) => a.id === adresaAleasa) ?? (adresaAleasa === "" ? adreseOras[0] ?? null : null);
   const descr = zi ? descrieri(zi) : null;
   const total = zi ? (["meniu", "fel1", "fel2"] as Produs[]).reduce((s, k) => s + cant[k] * zi.preturi[k], 0) : 0;
   const minim = data?.comandaMinima ?? 0;
   const lipsa = Math.max(0, minim - total);
   const intervale = zi?.orase.find((o) => o.oras === oras)?.intervale ?? [];
-  const adresa = [strada.trim(), nr.trim()].filter(Boolean).join(", ");
+  const adresa = salvata ? salvata.adresa : [strada.trim(), nr.trim()].filter(Boolean).join(", ");
   const problemaDate =
     nume.trim().length < 2 ? "Scrie-ți numele." :
     telefonProblema(tel) ? telefonProblema(tel) :
-    strada.trim().length < 3 ? "Alege strada." :
-    nr.trim().length < 1 ? "Scrie numărul (și blocul, scara, apartamentul)." :
+    !salvata && strada.trim().length < 3 ? "Alege strada." :
+    !salvata && nr.trim().length < 1 ? "Scrie numărul (și blocul, scara, apartamentul)." :
     email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "Adresa de e-mail nu pare corectă." :
-    !termeni ? "Bifează acordul cu termenii." : null;
+    !termeni && !cont ? "Bifează acordul cu termenii." : null;
 
   const schimba = (k: Produs, d: number) => setCant((c) => ({ ...c, [k]: Math.max(0, Math.min(20, c[k] + d)) }));
 
@@ -97,7 +141,11 @@ export function ComandaMeniulZilei() {
         body: JSON.stringify({
           ziua: zi.ziua, oras, interval: slot, cantitati: cant,
           nume: nume.trim(), telefon: telefonDeTrimis(tel), email: email.trim(), adresa, observatii: obs.trim(),
-          plata, restDin: plata === "la_livrare" && Number(restDin) > total ? Number(restDin) : undefined, termeni,
+          plata, restDin: plata === "la_livrare" && Number(restDin) > total ? Number(restDin) : undefined,
+          // Clientul cu cont a acceptat termenii la crearea contului.
+          termeni: termeni || Boolean(cont),
+          salveazaAdresa: Boolean(cont) && !salvata && salveazaAdresa && (cont?.adrese.length ?? 0) < 5,
+          etichetaAdresa: eticheta.trim() || undefined,
         }),
       });
       const d = await r.json();
@@ -214,22 +262,74 @@ export function ComandaMeniulZilei() {
           <>
             <button className="back" onClick={() => setPas(2)}>← Înapoi</button>
             <h1>Unde și cui?</h1>
-            <div className="fld"><label htmlFor="mz-nume">Nume</label><input id="mz-nume" autoComplete="name" value={nume} onChange={(e) => setNume(e.target.value)} /></div>
-            <div className="fld"><Telefon id="mz-tel" value={tel} onChange={setTel} /></div>
-            <div className="fld">
-              <label htmlFor="mz-strada">Strada, în {oras}</label>
-              <StradaInput id="mz-strada" localitate={oras} value={strada} onChange={setStrada} urmatorul="mz-nr" />
-            </div>
-            <div className="fld"><label htmlFor="mz-nr">Număr, bloc, scară, apartament</label><input id="mz-nr" value={nr} onChange={(e) => setNr(e.target.value)} placeholder="ex. nr. 8, bl. O22, sc. 1, ap. 14" /></div>
-            <div className="fld"><label htmlFor="mz-obs">Ceva pentru șofer? (opțional)</label><textarea id="mz-obs" rows={2} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="ex. sunați înainte, interfon 3302" /></div>
-            <div className="fld">
-              <label htmlFor="mz-email">E-mail (pentru confirmare; obligatoriu la plata cu cardul)</label>
-              <input id="mz-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-            <label className="ck">
-              <input type="checkbox" checked={termeni} onChange={(e) => setTermeni(e.target.checked)} />
-              <span>Sunt de acord cu <a href="/termeni" target="_blank">termenii și condițiile</a> și cu <a href="/confidentialitate" target="_blank">prelucrarea datelor</a> pentru livrarea comenzii.</span>
-            </label>
+            {cont ? (
+              <div className="who">
+                <i>{initiala(cont.nume)}</i>
+                <span><b>{cont.nume}</b><small>{telefonAscuns(cont.telefon)} · <a href="/cont" style={{ color: "var(--gold)" }}>contul meu</a></small></span>
+              </div>
+            ) : (
+              CONTURI && (
+                <div className="acct">
+                  <b>Ai mai comandat de la noi?</b>
+                  <span className="muted">Intră în cont și completăm noi numele, telefonul și adresa. Coșul rămâne.</span>
+                  <div className="two-b"><button className="acc-g" onClick={intraInCont}>Intră în cont (Google sau cod pe e-mail)</button></div>
+                </div>
+              )
+            )}
+            {!cont && (
+              <>
+                {CONTURI && <div className="or">sau comandă fără cont</div>}
+                <div className="fld"><label htmlFor="mz-nume">Nume</label><input id="mz-nume" autoComplete="name" value={nume} onChange={(e) => setNume(e.target.value)} /></div>
+                <div className="fld"><Telefon id="mz-tel" value={tel} onChange={setTel} /></div>
+              </>
+            )}
+            {cont && adreseOras.length > 0 && (
+              <>
+                <div className="lbl">Adresele tale din {oras}</div>
+                <div className="adr">
+                  {adreseOras.map((a) => (
+                    <button key={a.id} className="opt" aria-pressed={salvata?.id === a.id} onClick={() => { setAdresaAleasa(a.id); setObs(a.observatii ?? ""); }}>
+                      <b>{a.eticheta || a.adresa}</b>{a.eticheta && <small>{a.adresa}</small>}
+                    </button>
+                  ))}
+                  <button className="opt" aria-pressed={!salvata} onClick={() => setAdresaAleasa("alta")}>
+                    <b>+ Altă adresă</b><small>O poți salva în cont</small>
+                  </button>
+                </div>
+              </>
+            )}
+            {!salvata && (
+              <>
+                <div className="fld" style={{ marginTop: cont && adreseOras.length ? 14 : 0 }}>
+                  <label htmlFor="mz-strada">Strada, în {oras}</label>
+                  <StradaInput id="mz-strada" localitate={oras} value={strada} onChange={setStrada} urmatorul="mz-nr" />
+                </div>
+                <div className="fld"><label htmlFor="mz-nr">Număr, bloc, scară, apartament</label><input id="mz-nr" value={nr} onChange={(e) => setNr(e.target.value)} placeholder="ex. nr. 8, bl. O22, sc. 1, ap. 14" /></div>
+              </>
+            )}
+            <div className="fld" style={{ marginTop: salvata ? 14 : 0 }}><label htmlFor="mz-obs">Ceva pentru șofer? (opțional)</label><textarea id="mz-obs" rows={2} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="ex. sunați înainte, interfon 3302" /></div>
+            {cont && !salvata && cont.adrese.length < 5 && (
+              <>
+                <label className="ck">
+                  <input type="checkbox" checked={salveazaAdresa} onChange={(e) => setSalveazaAdresa(e.target.checked)} />
+                  <span>Salvează adresa în contul meu</span>
+                </label>
+                {salveazaAdresa && <div className="fld"><label htmlFor="mz-et">Nume scurt pentru adresă (opțional)</label><input id="mz-et" value={eticheta} onChange={(e) => setEticheta(e.target.value)} placeholder="ex. Acasă, Birou" /></div>}
+              </>
+            )}
+            {!cont && (
+              <>
+                <div className="fld">
+                  <label htmlFor="mz-email">E-mail (pentru confirmare; obligatoriu la plata cu cardul)</label>
+                  <input id="mz-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <label className="ck">
+                  <input type="checkbox" checked={termeni} onChange={(e) => setTermeni(e.target.checked)} />
+                  <span>Sunt de acord cu <a href="/termeni" target="_blank">termenii și condițiile</a> și cu <a href="/confidentialitate" target="_blank">prelucrarea datelor</a> pentru livrarea comenzii.</span>
+                </label>
+                {CONTURI && <p className="muted">Fără cont, adresa o folosim doar pentru comanda asta.</p>}
+              </>
+            )}
           </>
         )}
 
