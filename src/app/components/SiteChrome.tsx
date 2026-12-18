@@ -54,6 +54,7 @@ export function Header() {
     ["/#events", "Evenimente"],
     ["/povesti-din-vale", "Povești din Vale"],
     ["/#contact", "Contact"],
+    ...(process.env.CONTURI_ACTIVE === "true" ? [["/cont", "Contul meu"]] : []),
   ];
 
   return (

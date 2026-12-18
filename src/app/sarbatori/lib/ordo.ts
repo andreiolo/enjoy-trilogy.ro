@@ -35,7 +35,7 @@ function clientIp(req: Request): string {
 export async function ordo(
   req: Request,
   path: string,
-  init: { method?: "GET" | "POST"; body?: unknown; sectiune?: "precomenzi" | "meniul-zilei" } = {}
+  init: { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown; sectiune?: "precomenzi" | "meniul-zilei" | "cont"; sesiune?: string | null } = {}
 ): Promise<Response> {
   if (!ordoConfigured()) {
     return Response.json({ ok: false, error: "Comenzile nu sunt încă deschise. Sună-ne la 0728 385 754." }, { status: 503 });
@@ -46,6 +46,8 @@ export async function ordo(
     "x-site-base": siteBase(req),
     accept: "application/json",
   };
+  // Contul clientului: tokenul de sesiune din cookie-ul httpOnly al site-ului.
+  if (init.sesiune) headers["x-customer-session"] = init.sesiune;
   if (process.env.ORDO_VERCEL_BYPASS) headers["x-vercel-protection-bypass"] = process.env.ORDO_VERCEL_BYPASS;
   if (init.body !== undefined) headers["content-type"] = "application/json";
   const url = `${base()}/api/public/${encodeURIComponent(process.env.ORDO_SLUG!)}/${init.sectiune ?? "precomenzi"}${path}`;
@@ -70,6 +72,11 @@ export async function ordo(
     console.error("[ordo] eroare", url, err);
     return Response.json({ ok: false, error: "Nu am putut ajunge la sistemul de comenzi. Încearcă din nou sau sună-ne la 0728 385 754." }, { status: 502 });
   }
+}
+
+/** Comutatorul conturilor clientilor: CONTURI_CLIENTI_ACTIVE=true arată „Contul meu”. */
+export function conturiActive(): boolean {
+  return process.env.CONTURI_CLIENTI_ACTIVE === "true";
 }
 
 /** Comutatorul meniului zilei: MENIUL_ZILEI_COMANDA_ACTIVA=true arată „Comandă online” pe /trilogy-box. */
