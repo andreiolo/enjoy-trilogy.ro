@@ -140,6 +140,8 @@ export interface MeniulZileiOrdo {
     minuteRamase?: number | null;
   }[];
   saptamana?: { ziua: string; titlu: string; inchisa: boolean; feluri: string[] }[];
+  /** Ce s-a gătit în ultimele 4 săptămâni (fără azi), cel mai nou primul. */
+  istoric?: { ziua: string; fel1: string | null; fel2: string | null; desert: string | null }[];
 }
 
 /**
