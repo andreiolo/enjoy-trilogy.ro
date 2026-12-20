@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Header, Footer, CookiePopup, wrap, playfair } from "../components/SiteChrome";
 import { meniuTrilogyBox, type ZiMeniu } from "./meniu-data";
@@ -150,8 +149,8 @@ export default async function TrilogyBoxPage() {
 
         {/* MENIUL DE AZI */}
         <section className="bg-[#f7f3eb]">
-          <div className={`${wrap} grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-8 lg:gap-12 py-10 sm:py-14 items-center`}>
-            <div>
+          <div className={`${wrap} py-10 sm:py-14`}>
+            <div className="max-w-2xl">
               <p className="text-[10px] tracking-[0.28em] uppercase text-[#a8822f] font-semibold mb-2">
                 Trilogy Box · {zi ? (ePeAzi ? "Meniul de azi" : `Meniul de ${eticheta(zi.ziua, today)}`) : "Meniul zilei"}
               </p>
@@ -245,23 +244,6 @@ export default async function TrilogyBoxPage() {
                   </span>
                 ))}
               </p>
-            </div>
-            {/* Fără poză de mâncare: preparatele diferă în fiecare zi. Poza zilei e pe Facebook. */}
-            <div className="relative flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#17130f] px-8 text-center text-white">
-              <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,#c9a050_1px,transparent_0)] [background-size:22px_22px]" aria-hidden />
-              <div className="relative h-20 w-20 overflow-hidden rounded-full border border-[var(--color-gold)]/40 bg-white">
-                <Image src="/images/logo-trilogy.png" alt="Trilogy" width={80} height={80} className="h-full w-full object-cover scale-[1.15]" />
-              </div>
-              <p className="relative mt-5 text-[10px] font-semibold uppercase tracking-[0.32em] text-[var(--color-gold)]">Meniul zilei</p>
-              <p className="relative mt-1 text-[38px] sm:text-[46px] font-bold leading-none" style={{ fontFamily: playfair }}>Trilogy Box</p>
-              <div className="relative mt-6 grid w-full max-w-sm grid-cols-3 gap-3 text-[12px] leading-snug text-white/75">
-                <span><b className="block text-[15px] text-white">Gătit</b>în dimineața livrării</span>
-                <span><b className="block text-[15px] text-white">Livrat cald</b>11:00–15:00</span>
-                <span><b className="block text-[15px] text-white">Vulcan</b>și Petroșani</span>
-              </div>
-              <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="relative mt-7 text-[12px] font-semibold text-[var(--color-gold)] hover:underline">
-                Poza zilei o găsești pe Facebook →
-              </a>
             </div>
           </div>
         </section>
