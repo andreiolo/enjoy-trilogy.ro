@@ -214,6 +214,19 @@ export default async function TrilogyBoxPage() {
               ) : zi && comandaOnline ? (
                 <p className="mt-4 text-[13.5px] text-[#1a1714]/65">{zi.mesaj}</p>
               ) : null}
+              {!comandaOnline && (
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {comenzi.map((c) => (
+                    <a
+                      key={c.oras}
+                      href={c.whatsapp}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25d366] hover:bg-[#1fb857] text-white text-[14px] font-semibold px-5 py-3.5 transition-colors"
+                    >
+                      <WhatsAppIcon /> Comandă pe WhatsApp · {c.oras}
+                    </a>
+                  ))}
+                </div>
+              )}
               {comandaOnline && m && !m.urmatoareaZiCunoscuta && !ziAzi && (
                 <p className="mt-3 text-[13px] text-[#1a1714]/55">Următorul meniu îl anunțăm în curând, aici și pe Facebook.</p>
               )}
