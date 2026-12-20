@@ -244,11 +244,46 @@ export function Footer() {
 /* ─────────────── COOKIE ─────────────── */
 const COOKIE_KEY = "trilogy_cookie_consent";
 const COOKIE_SETTINGS_EVENT = "trilogy:cookie-settings";
+const COOKIE_CHANGED_EVENT = "trilogy:cookie-changed";
+
+export type CookieConsent = "all" | "essential" | null;
+
+function citesteAcord(): CookieConsent {
+  try {
+    const v = localStorage.getItem(COOKIE_KEY);
+    return v === "all" || v === "essential" ? v : null;
+  } catch { return null; }
+}
+
+/* Alegerea curentă despre cookie-uri. Statisticile pornesc doar la "all"
+   (Legea 506/2004 art. 4 alin. 5: tot ce nu e strict necesar cere acord înainte). */
+export function useCookieConsent(): CookieConsent {
+  const [acord, setAcord] = useState<CookieConsent>(null);
+  useEffect(() => {
+    setAcord(citesteAcord());
+    const sync = () => setAcord(citesteAcord());
+    window.addEventListener(COOKIE_CHANGED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(COOKIE_CHANGED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  return acord;
+}
+
+/* Salvează alegerea și anunță componentele care depind de ea. */
+export function setCookieConsent(v: "all" | "essential" | null) {
+  try {
+    if (v) localStorage.setItem(COOKIE_KEY, v); else localStorage.removeItem(COOKIE_KEY);
+  } catch {}
+  window.dispatchEvent(new Event(COOKIE_CHANGED_EVENT));
+}
 
 /* Șterge alegerea salvată și redeschide mesajul despre cookie-uri. */
 export function CookieSettingsButton({ className = "" }: { className?: string }) {
   const reopen = () => {
-    try { localStorage.removeItem(COOKIE_KEY); } catch {}
+    setCookieConsent(null);
     window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT));
   };
   return <button type="button" onClick={reopen} className={className}>Setări cookie</button>;
@@ -262,14 +297,14 @@ export function CookiePopup() {
     window.addEventListener(COOKIE_SETTINGS_EVENT, open);
     return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, open);
   }, []);
-  const accept = (v: string) => { try { localStorage.setItem(COOKIE_KEY, v); } catch {} setShow(false); };
+  const accept = (v: "all" | "essential") => { setCookieConsent(v); setShow(false); };
   if (!show) return null;
 
   return (
     <div className="fixed bottom-0 inset-x-0 z-[100] p-4 md:p-6">
       <div className="max-w-sm mx-auto bg-white rounded-2xl p-5 border border-black/[0.06] shadow-[0_-6px_30px_rgba(0,0,0,0.1)]">
         <p className="text-[13px] font-semibold text-[#1a1714] mb-1">Folosim cookie-uri</p>
-        <p className="text-[12px] text-[#1a1714]/35 mb-4 leading-relaxed">Cookie-uri esențiale și statistici de bază. Nu vindem datele tale.</p>
+        <p className="text-[12px] text-[#1a1714]/50 mb-4 leading-relaxed">Folosim cookie-uri esențiale, fără de care site-ul nu merge. Statisticile de vizite pornesc doar dacă apeși „Accept”. Nu vindem datele tale.{" "}<Link href="/confidentialitate" className="underline hover:text-[#1a1714]">Detalii</Link></p>
         <div className="flex justify-end gap-2">
           <button onClick={() => accept("essential")} className="px-4 py-2 text-[10px] tracking-wider uppercase border border-black/8 rounded-full text-[#1a1714]/35 hover:text-[#1a1714] hover:border-black/15 transition-all cursor-pointer">Doar esențiale</button>
           <button onClick={() => accept("all")} className="px-4 py-2 text-[10px] tracking-wider uppercase bg-[var(--color-gold)] text-white font-bold rounded-full hover:bg-[#b8913f] transition-all cursor-pointer">Accept</button>

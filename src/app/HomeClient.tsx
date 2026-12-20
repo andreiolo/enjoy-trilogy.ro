@@ -440,13 +440,7 @@ function ContactSection() {
             </div>
 
             {/* Map */}
-            <div className="rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.04] min-h-[360px] lg:min-h-[400px]">
-              <iframe
-                src="https://www.google.com/maps?q=Restaurant+Trilogy,+Mihai+Viteazu+26,+Vulcan,+Romania&z=17&output=embed"
-                loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen
-                className="border-0 w-full h-full min-h-[360px] lg:min-h-[400px]"
-              />
-            </div>
+            <HartaGoogle />
           </div>
         </FadeIn>
       </div>
@@ -454,6 +448,33 @@ function ContactSection() {
   );
 }
 
+
+/* ─────────────── HARTA ─────────────── */
+/* Poză statică (OpenStreetMap), nu iframe Google: nu pune cookie-uri, deci nu cere acord
+   (Legea 506/2004 art. 4 alin. 5). Click = deschide locația în Google Maps. */
+function HartaGoogle() {
+  return (
+    <a
+      href="https://www.google.com/maps?cid=8367969335751616068"
+      target="_blank"
+      rel="noopener"
+      aria-label="Deschide Restaurant Trilogy în Google Maps"
+      className="group relative block rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.04] min-h-[360px] lg:min-h-[400px]"
+    >
+      <Image
+        src="/images/harta-trilogy.webp"
+        alt="Harta: Restaurant Trilogy, Bulevardul Mihai Viteazu 26, Bl. 18, Vulcan"
+        fill
+        sizes="(min-width: 1024px) 50vw, 100vw"
+        className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+      />
+      <span className="absolute bottom-8 left-1/2 -translate-x-1/2 px-5 py-2.5 text-[11px] tracking-wider uppercase bg-[var(--color-gold)] text-white font-bold rounded-full shadow-lg group-hover:bg-[#b8913f] transition-all whitespace-nowrap">
+        Deschide în Google Maps
+      </span>
+      <span className="absolute bottom-0 right-0 px-2 py-0.5 text-[10px] text-[#333] bg-white/90">© OpenStreetMap contributors</span>
+    </a>
+  );
+}
 
 /* ─────────────── PAGE ─────────────── */
 /** Prima pagina (partea din browser). Bannerul de sarbatori vine gata desenat de pe server, prin `banner`. */

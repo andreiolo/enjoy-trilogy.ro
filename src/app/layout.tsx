@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import ConsentAnalytics from "./components/ConsentAnalytics";
 // Fonturile stau în site (pachetele @fontsource), nu se mai descarcă de la Google la fiecare construire.
 import "@fontsource-variable/fraunces";
 import "@fontsource/ibm-plex-mono/400.css";
@@ -142,7 +142,7 @@ export default function RootLayout({
           }}
         />
         {children}
-        <Analytics />
+        <ConsentAnalytics />
       </body>
     </html>
   );
