@@ -244,9 +244,22 @@ export default async function TrilogyBoxPage() {
                 ))}
               </p>
             </div>
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl">
-              <Image src="/images/box-gallery-1.jpg" alt="Meniul zilei Trilogy Box în caserole" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-              <span className="absolute left-3 bottom-3 rounded-lg bg-white/90 px-3 py-2 text-[12px]">Gătit în dimineața livrării în bucătăria Trilogy · livrat cald</span>
+            {/* Fără poză de mâncare: preparatele diferă în fiecare zi. Poza zilei e pe Facebook. */}
+            <div className="relative flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#17130f] px-8 text-center text-white">
+              <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,#c9a050_1px,transparent_0)] [background-size:22px_22px]" aria-hidden />
+              <div className="relative h-20 w-20 overflow-hidden rounded-full border border-[var(--color-gold)]/40 bg-white">
+                <Image src="/images/logo-trilogy.png" alt="Trilogy" width={80} height={80} className="h-full w-full object-cover scale-[1.15]" />
+              </div>
+              <p className="relative mt-5 text-[10px] font-semibold uppercase tracking-[0.32em] text-[var(--color-gold)]">Meniul zilei</p>
+              <p className="relative mt-1 text-[38px] sm:text-[46px] font-bold leading-none" style={{ fontFamily: playfair }}>Trilogy Box</p>
+              <div className="relative mt-6 grid w-full max-w-sm grid-cols-3 gap-3 text-[12px] leading-snug text-white/75">
+                <span><b className="block text-[15px] text-white">Gătit</b>în dimineața livrării</span>
+                <span><b className="block text-[15px] text-white">Livrat cald</b>11:00–15:00</span>
+                <span><b className="block text-[15px] text-white">Vulcan</b>și Petroșani</span>
+              </div>
+              <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="relative mt-7 text-[12px] font-semibold text-[var(--color-gold)] hover:underline">
+                Poza zilei o găsești pe Facebook →
+              </a>
             </div>
           </div>
         </section>
