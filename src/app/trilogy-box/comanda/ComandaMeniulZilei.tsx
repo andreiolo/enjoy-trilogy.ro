@@ -42,8 +42,11 @@ function descrieri(z: ZiPublica): Record<Produs, string> {
   const nume = (tipuri: string[]) => z.feluri.filter((f) => tipuri.includes(f.tip)).map((f) => f.nume).join(" · ");
   const fel1 = nume(["ciorba"]) || z.feluri[0]?.nume || "";
   const fel2 = nume(["fel_principal", "garnitura"]) || z.feluri[1]?.nume || "";
-  const desert = nume(["desert", "salata"]);
-  return { meniu: [fel1, fel2, desert].filter(Boolean).join(" + "), fel1, fel2 };
+  const salata = nume(["salata"]);
+  const desert = nume(["desert"]);
+  // Salata si desertul se anunta dimineata: pana atunci, "ale zilei". Painea de casa e la meniul complet.
+  const garnituri = salata || desert ? [salata || "salata zilei", desert || "desertul zilei"] : ["salata și desertul zilei"];
+  return { meniu: [fel1, fel2, ...garnituri, "pâine de casă"].filter(Boolean).join(" + "), fel1, fel2 };
 }
 
 type Pas = 1 | 2 | 3 | 4;
@@ -191,7 +194,7 @@ export function ComandaMeniulZilei() {
             <div>{adresa}, {oras}</div>
             <div>De plată la livrare: <b>{lei(gata.total)}</b>, cash sau card la șofer.</div>
           </div>
-          <p className="note">Dacă vrei să schimbi ceva, sună-ne la {TELEFON_ORAS[oras ?? ""] ?? "0728 382 305"}.</p>
+          <p className="note">Pentru orice întrebare despre comandă, sună la {TELEFON_ORAS[oras ?? ""] ?? "0728 382 305"}.</p>
           <p className="sig">Poftă bună!</p>
         </main>
       </div>
