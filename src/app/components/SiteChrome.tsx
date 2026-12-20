@@ -255,7 +255,7 @@ function citesteAcord(): CookieConsent {
   } catch { return null; }
 }
 
-/* Alegerea curentă despre cookie-uri. Statisticile și harta Google pornesc doar la "all"
+/* Alegerea curentă despre cookie-uri. Statisticile pornesc doar la "all"
    (Legea 506/2004 art. 4 alin. 5: tot ce nu e strict necesar cere acord înainte). */
 export function useCookieConsent(): CookieConsent {
   const [acord, setAcord] = useState<CookieConsent>(null);
@@ -304,7 +304,7 @@ export function CookiePopup() {
     <div className="fixed bottom-0 inset-x-0 z-[100] p-4 md:p-6">
       <div className="max-w-sm mx-auto bg-white rounded-2xl p-5 border border-black/[0.06] shadow-[0_-6px_30px_rgba(0,0,0,0.1)]">
         <p className="text-[13px] font-semibold text-[#1a1714] mb-1">Folosim cookie-uri</p>
-        <p className="text-[12px] text-[#1a1714]/50 mb-4 leading-relaxed">Folosim cookie-uri esențiale, fără de care site-ul nu merge. Statisticile de vizite și harta Google pornesc doar dacă apeși „Accept”. Nu vindem datele tale.{" "}<Link href="/confidentialitate" className="underline hover:text-[#1a1714]">Detalii</Link></p>
+        <p className="text-[12px] text-[#1a1714]/50 mb-4 leading-relaxed">Folosim cookie-uri esențiale, fără de care site-ul nu merge. Statisticile de vizite pornesc doar dacă apeși „Accept”. Nu vindem datele tale.{" "}<Link href="/confidentialitate" className="underline hover:text-[#1a1714]">Detalii</Link></p>
         <div className="flex justify-end gap-2">
           <button onClick={() => accept("essential")} className="px-4 py-2 text-[10px] tracking-wider uppercase border border-black/8 rounded-full text-[#1a1714]/35 hover:text-[#1a1714] hover:border-black/15 transition-all cursor-pointer">Doar esențiale</button>
           <button onClick={() => accept("all")} className="px-4 py-2 text-[10px] tracking-wider uppercase bg-[var(--color-gold)] text-white font-bold rounded-full hover:bg-[#b8913f] transition-all cursor-pointer">Accept</button>

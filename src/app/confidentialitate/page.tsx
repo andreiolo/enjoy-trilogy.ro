@@ -137,9 +137,10 @@ export default function Confidentialitate() {
       <Sectiune titlu="7. Cookie-uri">
         <p>
           Site-ul folosește ce e necesar ca să funcționeze. Statisticile de bază despre vizite (Vercel Analytics, fără
-          cookie-uri de reclamă) și harta Google de pe prima pagină, care poate pune cookie-uri Google, pornesc doar după ce
-          apeși „Accept” în mesajul de la prima vizită sau „Arată harta”. Dacă alegi „Doar esențiale”, nu se încarcă. Alegerea
-          ta e păstrată în browserul tău (<code>trilogy_cookie_consent</code>) și o poți schimba oricând din linkul „Setări
+          cookie-uri de reclamă) pornesc doar după ce apeși „Accept” în mesajul de la prima vizită; dacă alegi „Doar
+          esențiale”, nu se încarcă. Harta de pe prima pagină e o imagine (© OpenStreetMap) și nu pune cookie-uri; Google Maps
+          se deschide doar dacă dai click pe ea. Alegerea ta e păstrată în browserul tău (<code>trilogy_cookie_consent</code>)
+          și o poți schimba oricând din linkul „Setări
           cookie” din subsolul paginii: mesajul apare din nou și alegi iar.
         </p>
         <p>
