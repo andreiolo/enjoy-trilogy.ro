@@ -15,18 +15,28 @@ const COS = "mz-cos";
 
 type Produs = "meniu" | "fel1" | "fel2";
 interface IntervalPublic { interval: string; libere: number; disponibil: boolean }
-interface OrasPublic { oras: string; intervale: IntervalPublic[] }
+interface OrasPublic { oras: string; intervale: IntervalPublic[]; meniuriRamase?: number | null; epuizat?: boolean; mesajEpuizat?: string | null; deschis?: boolean }
 interface ZiPublica {
   ziua: string; titlu: string; deschis: boolean; mesaj: string;
   feluri: { tip: string; nume: string }[];
   preturi: Record<Produs, number>;
   orase: OrasPublic[];
 }
-interface DateMeniu { ok: true; comandaMinima: number; inchideLa: string; deschideCuOZiInainteLa: string; plataOnline: boolean; zile: ZiPublica[] }
+interface DateMeniu { ok: true; comandaMinima: number; inchideLa: string; deschideCuOZiInainteLa: string; plataOnline: boolean; plataLaLivrare?: boolean; urmatoareaZiCunoscuta?: boolean; comandaActiva?: boolean; zile: ZiPublica[] }
 
 const lei = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")} lei`;
 const intervalAfisat = (i: string) => i.replace("-", "–");
 const TELEFON_ORAS: Record<string, string> = { Vulcan: "0728 382 305", "Petroșani": "0728 382 304" };
+const aziRo = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(new Date());
+function etichetaZi(ziua: string): string {
+  const azi = aziRo();
+  const d = new Date(`${azi}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  if (ziua === azi) return "Azi";
+  if (ziua === d.toISOString().slice(0, 10)) return "Mâine";
+  const z = new Date(`${ziua}T12:00:00Z`).toLocaleDateString("ro-RO", { timeZone: "UTC", weekday: "long" });
+  return z.charAt(0).toUpperCase() + z.slice(1);
+}
 
 function descrieri(z: ZiPublica): Record<Produs, string> {
   const nume = (tipuri: string[]) => z.feluri.filter((f) => tipuri.includes(f.tip)).map((f) => f.nume).join(" · ");
@@ -71,6 +81,7 @@ export function ComandaMeniulZilei() {
         const d = await r.json();
         if (!r.ok || !d?.ok) { setEroareIncarcare(d?.error ?? "Comenzile online nu sunt deschise acum. Sună-ne."); return; }
         const dm = d as DateMeniu;
+        if (dm.comandaActiva === false) { setEroareIncarcare("Comenzile online nu sunt deschise acum. Sună-ne la numărul orașului tău."); return; }
         setData(dm);
         const prima = dm.zile.find((z) => z.deschis) ?? dm.zile[0];
         setZiua(prima?.ziua ?? null);
@@ -118,6 +129,11 @@ export function ComandaMeniulZilei() {
   const minim = data?.comandaMinima ?? 0;
   const lipsa = Math.max(0, minim - total);
   const intervale = zi?.orase.find((o) => o.oras === oras)?.intervale ?? [];
+  // Orasul ales nu primeste comenzi in ziua asta: s-au terminat meniurile sau nu s-a deschis inca.
+  const orasZi = zi?.orase.find((o) => o.oras === oras) ?? null;
+  const orasEpuizat = orasZi && (orasZi.epuizat || orasZi.deschis === false) ? orasZi : null;
+  // Ziua urmatoare in care orasul ales primeste deja comenzi (de ex. cand azi s-a epuizat).
+  const ziAlternativa = oras ? data?.zile.find((z) => z.ziua !== ziua && z.orase.some((o) => o.oras === oras && o.deschis !== false && !o.epuizat)) ?? null : null;
   const adresa = salvata ? salvata.adresa : [strada.trim(), nr.trim()].filter(Boolean).join(", ");
   const problemaDate =
     nume.trim().length < 2 ? "Scrie-ți numele." :
@@ -195,7 +211,7 @@ export function ComandaMeniulZilei() {
               <div className="days" role="group" aria-label="Ziua">
                 {data.zile.map((z) => (
                   <button key={z.ziua} className="opt" aria-pressed={z.ziua === ziua} disabled={!z.deschis} onClick={() => { setZiua(z.ziua); setSlot(null); }}>
-                    <b>{z.ziua === data.zile[0].ziua ? "Azi" : "Mâine"}</b>
+                    <b>{etichetaZi(z.ziua)}</b>
                     <small>{z.titlu}</small>
                   </button>
                 ))}
@@ -208,11 +224,30 @@ export function ComandaMeniulZilei() {
               {(zi?.orase ?? []).map((o) => (
                 <button key={o.oras} className="opt" aria-pressed={o.oras === oras} onClick={() => { setOras(o.oras); setSlot(null); setStrada(""); }}>
                   <b>{o.oras}</b>
+                  {o.epuizat ? <small>Epuizat</small> : o.deschis === false ? <small>Încă nu</small> : o.meniuriRamase != null && o.meniuriRamase <= 10 ? <small>Încă {o.meniuriRamase} {o.meniuriRamase === 1 ? "meniu" : "meniuri"}</small> : null}
                 </button>
               ))}
             </div>
+            {orasEpuizat && (
+              <div className="warn">
+                <p style={{ margin: 0 }}>
+                  {orasEpuizat.epuizat ? orasEpuizat.mesajEpuizat ?? "Meniurile s-au terminat aici." : zi?.mesaj}
+                  {ziAlternativa
+                    ? ` Poți comanda deja pentru ${ziAlternativa.titlu.toLowerCase()}.`
+                    : orasEpuizat.epuizat && data.urmatoareaZiCunoscuta === false
+                      ? " Următorul meniu îl anunțăm în curând, aici și pe Facebook."
+                      : ""}
+                </p>
+                {ziAlternativa && (
+                  <button className="opt" style={{ marginTop: 10 }} onClick={() => { setZiua(ziAlternativa.ziua); setSlot(null); }}>
+                    <b>Comandă pentru {etichetaZi(ziAlternativa.ziua).toLowerCase()}</b>
+                    <small>{ziAlternativa.titlu}</small>
+                  </button>
+                )}
+              </div>
+            )}
 
-            {zi && descr && zi.deschis && (
+            {zi && descr && zi.deschis && !orasEpuizat && (
               <>
                 <p className="lbl">{zi.titlu}</p>
                 {(["meniu", "fel1", "fel2"] as Produs[]).filter((k) => zi.preturi[k] > 0).map((k) => (
@@ -369,6 +404,7 @@ export function ComandaMeniulZilei() {
                 </p>
               </div>
             )}
+            {data.plataLaLivrare !== false && <>
             <div className="or">{data.plataOnline ? "sau" : "plata"}</div>
             <div className="instore">
               <div className="fld" style={{ marginBottom: 8 }}>
@@ -380,6 +416,8 @@ export function ComandaMeniulZilei() {
                 <small>Cash sau card, la șofer · {lei(total)}</small>
               </button>
             </div>
+            </>}
+            {data.plataLaLivrare === false && !data.plataOnline && <p className="warn">Plata cu cardul nu e disponibilă acum. Sună-ne pentru comandă.</p>}
           </>
         )}
       </main>
@@ -394,7 +432,7 @@ export function ComandaMeniulZilei() {
               <button
                 className="go"
                 disabled={
-                  pas === 1 ? !zi?.deschis || !oras || total === 0 || lipsa > 0 :
+                  pas === 1 ? !zi?.deschis || !oras || !!orasEpuizat || total === 0 || lipsa > 0 :
                   pas === 2 ? !slot :
                   Boolean(problemaDate)
                 }

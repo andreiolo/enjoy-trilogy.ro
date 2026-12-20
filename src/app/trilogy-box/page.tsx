@@ -3,11 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Header, Footer, CookiePopup, wrap, playfair } from "../components/SiteChrome";
 import { meniuTrilogyBox, type ZiMeniu } from "./meniu-data";
-import { comandaMeniulZileiActiva } from "../sarbatori/lib/ordo";
+import { comandaMeniulZileiActiva, meniulZileiDinOrdo, type MeniulZileiOrdo } from "../sarbatori/lib/ordo";
 
-// The menu only changes on deploy, but "today" moves: re-render hourly so the
-// page always highlights the right day.
-export const revalidate = 3600;
+// Meniul vine din ORDO (azi, următoarea zi de livrare, câte meniuri mai sunt pe oraș):
+// pagina se reface cel mult o dată pe minut.
+export const revalidate = 60;
 
 const SITE = "https://www.enjoytrilogy.ro";
 const FACEBOOK = "https://www.facebook.com/TrilogyVulcan";
@@ -57,19 +57,65 @@ function formatZi(iso: string, opts: Intl.DateTimeFormatOptions): string {
 const ziLunga = (iso: string) => formatZi(iso, { weekday: "long", day: "numeric", month: "long" });
 const ziScurta = (iso: string) => formatZi(iso, { weekday: "short", day: "numeric", month: "short" });
 
+/* ─────────────── meniul din ORDO ─────────────── */
+type ZiOrdo = MeniulZileiOrdo["zile"][number];
+
+function feluriZi(z: ZiOrdo) {
+  const de = (tipuri: string[]) => z.feluri.filter((f) => tipuri.includes(f.tip)).map((f) => f.nume);
+  return {
+    fel1: de(["ciorba"]).join(" · ") || z.feluri[0]?.nume || "",
+    fel2: de(["fel_principal", "garnitura"]).join(", ") || z.feluri[1]?.nume || "",
+    salata: de(["salata"]).join(" · "),
+    desert: de(["desert"]).join(" · "),
+  };
+}
+
+function eticheta(ziua: string, today: string): string {
+  if (ziua === today) return "azi";
+  if (ziua === adunaZile(today, 1)) return "mâine";
+  return formatZi(ziua, { weekday: "long", day: "numeric", month: "long" }).toLowerCase();
+}
+
+type Stare = { text: string; ton: "ok" | "putin" | "gata" | "inchis" };
+
+function stareOras(o: ZiOrdo["orase"][number], zi: ZiOrdo, m: MeniulZileiOrdo, today: string): Stare {
+  if (o.epuizat) {
+    const alta = m.zile.find((z) => z.ziua !== zi.ziua && z.orase.some((x) => x.oras === o.oras && x.deschis !== false && !x.epuizat));
+    return { text: alta ? `Epuizat azi · comandă pentru ${eticheta(alta.ziua, today)}` : "Epuizat azi", ton: "gata" };
+  }
+  if (o.deschis === false) return { text: zi.ziua === today ? "Comenzile s-au închis" : `Comenzi de la ${m.deschideCuOZiInainteLa}`, ton: "inchis" };
+  if (o.meniuriRamase != null && o.meniuriRamase <= 10) return { text: `Încă ${o.meniuriRamase} ${o.meniuriRamase === 1 ? "meniu" : "meniuri"}`, ton: "putin" };
+  return { text: "Disponibil", ton: "ok" };
+}
+
+const TON: Record<Stare["ton"], string> = {
+  ok: "text-[#4f6a1f]",
+  putin: "text-[#9a5a00]",
+  gata: "text-[#b5403a]",
+  inchis: "text-[#1a1714]/50",
+};
+
 /* ─────────────── page ─────────────── */
-export default function TrilogyBoxPage() {
+export default async function TrilogyBoxPage() {
   const today = azi();
   const meniu = [...meniuTrilogyBox].sort((a, b) => a.data.localeCompare(b.data));
-  const deAzi = meniu.find((z) => z.data === today);
-  const urmatoarele = meniu.filter((z) => z.data > today).slice(0, 6);
   const dinUrma = meniu.filter((z) => z.data < today && z.data >= adunaZile(today, -ISTORIC_ZILE)).reverse();
-
   const saptamani = new Map<string, ZiMeniu[]>();
   for (const z of dinUrma) {
     const luni = luniDinSaptamana(z.data);
     saptamani.set(luni, [...(saptamani.get(luni) ?? []), z]);
   }
+
+  const m = await meniulZileiDinOrdo();
+  const ziAzi = m?.zile.find((z) => z.ziua === today && z.feluri.length > 0) ?? null;
+  const ziUrm = m?.zile.find((z) => z.ziua > today && z.feluri.length > 0) ?? null;
+  // Ziua din fața paginii: azi cât se mai poate comanda, apoi următoarea zi de livrare.
+  const zi = ziAzi && (ziAzi.deschis || !ziUrm) ? ziAzi : ziUrm ?? ziAzi;
+  const comandaOnline = Boolean(m?.comandaActiva && comandaMeniulZileiActiva());
+  const poateComanda = comandaOnline && Boolean(m?.zile.some((z) => z.deschis));
+  // Fără ORDO (sau fără meniu publicat) rămâne meniul scris în meniu-data.ts.
+  const deAziStatic = meniu.find((z) => z.data === today) ?? null;
+  const saptamana = m?.saptamana ?? [];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -77,15 +123,17 @@ export default function TrilogyBoxPage() {
     name: "Meniul zilei Trilogy Box",
     url: `${SITE}/trilogy-box`,
     inLanguage: "ro",
-    hasMenuSection: [deAzi, ...urmatoarele].filter(Boolean).map((z) => ({
-      "@type": "MenuSection",
-      name: `Meniul zilei, ${ziLunga(z!.data)}`,
-      hasMenuItem: [z!.fel1, z!.garnitura ? `${z!.fel2}, ${z!.garnitura}` : z!.fel2].map((name) => ({
-        "@type": "MenuItem",
-        name,
+    hasMenuSection: saptamana
+      .filter((z) => z.feluri.length > 0 && z.ziua >= today)
+      .map((z) => ({
+        "@type": "MenuSection",
+        name: `Meniul zilei, ${ziLunga(z.ziua)}`,
+        hasMenuItem: z.feluri.map((name) => ({ "@type": "MenuItem", name })),
       })),
-    })),
   };
+
+  const f = zi ? feluriZi(zi) : null;
+  const ePeAzi = zi?.ziua === today;
 
   return (
     <>
@@ -98,113 +146,159 @@ export default function TrilogyBoxPage() {
           />
         )}
 
-        {/* HERO */}
-        <section className="relative bg-[#0e0e0e] text-white overflow-hidden">
-          <Image src="/images/box-gallery-1.jpg" alt="" fill priority sizes="100vw" className="object-cover opacity-30" />
-          <div className={`${wrap} relative py-14 sm:py-20 max-w-3xl`}>
-            <p className="text-[10px] tracking-[0.28em] uppercase text-[var(--color-gold)] font-semibold mb-4">Trilogy Box · Meniul zilei</p>
-            <h1 className="text-[30px] sm:text-[40px] md:text-[48px] font-bold leading-[1.1] mb-4" style={{ fontFamily: playfair }}>
-              Meniul zilei în Vulcan și Petroșani
-            </h1>
-            <p className="text-[14px] sm:text-[16px] text-white/70 leading-relaxed max-w-xl">
-              Gătim în fiecare dimineață, porționăm și ambalăm în caserolele Trilogy. Când comanzi, mâncarea e deja gata și pleacă
-              spre tine caldă. Livrăm luni–vineri, între 11:00 și 15:00.
-            </p>
+        {/* MENIUL DE AZI */}
+        <section className="bg-[#f7f3eb]">
+          <div className={`${wrap} grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-8 lg:gap-12 py-10 sm:py-14 items-center`}>
+            <div>
+              <p className="text-[10px] tracking-[0.28em] uppercase text-[#a8822f] font-semibold mb-2">
+                Trilogy Box · {zi ? (ePeAzi ? "Meniul de azi" : `Meniul de ${eticheta(zi.ziua, today)}`) : "Meniul zilei"}
+              </p>
+              <h1 className="text-[30px] sm:text-[40px] font-bold leading-[1.08] mb-5" style={{ fontFamily: playfair }}>
+                {zi ? zi.titlu : ziLunga(today)}
+              </h1>
+
+              {zi && f ? (
+                <div className="rounded-2xl border border-black/[0.08] bg-white p-5 sm:p-6">
+                  <dl className="divide-y divide-black/[0.07]">
+                    {([
+                      ["Felul 1", f.fel1],
+                      ["Felul 2", f.fel2],
+                      ["Salată", f.salata],
+                      ["Desert", f.desert],
+                    ] as [string, string][]).map(([et, val]) => (
+                      <div key={et} className="flex gap-4 py-2.5">
+                        <dt className="w-[70px] shrink-0 pt-0.5 text-[11px] uppercase tracking-[0.08em] text-[#1a1714]/45">{et}</dt>
+                        <dd className={`text-[15px] sm:text-[17px] ${val ? "font-semibold" : "italic text-[#1a1714]/45"}`}>{val || "se anunță dimineața"}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {zi.preturi.meniu > 0 && (
+                    <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <b className="text-[28px] font-bold" style={{ fontFamily: playfair }}>{zi.preturi.meniu} lei</b>
+                      <span className="text-[12.5px] text-[#1a1714]/55">
+                        meniul complet{zi.preturi.fel1 > 0 ? ` · felul 1 singur ${zi.preturi.fel1} lei` : ""}{zi.preturi.fel2 > 0 ? ` · felul 2 singur ${zi.preturi.fel2} lei` : ""}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : deAziStatic ? (
+                <div className="rounded-2xl border border-black/[0.08] bg-white p-5 sm:p-6"><MeniuZi zi={deAziStatic} /></div>
+              ) : (
+                <p className="text-[15px] text-[#1a1714]/65 leading-relaxed max-w-xl">
+                  Următorul meniu îl anunțăm în curând, aici și pe{" "}
+                  <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="text-[#a8822f] font-semibold hover:underline">pagina noastră de Facebook</a>.
+                </p>
+              )}
+
+              {zi && comandaOnline && m && (
+                <div className="mt-4 grid grid-cols-2 gap-2.5">
+                  {zi.orase.map((o) => {
+                    const st = stareOras(o, zi, m, today);
+                    return (
+                      <div key={o.oras} className={`rounded-xl border px-3.5 py-2.5 ${st.ton === "gata" ? "border-[#ecc9c6] bg-[#faf3f2]" : "border-black/[0.1] bg-white"}`}>
+                        <b className="block text-[14px]">{o.oras}</b>
+                        <small className={`text-[12px] ${TON[st.ton]}`}>● {st.text}</small>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {poateComanda ? (
+                <Link
+                  href="/trilogy-box/comanda"
+                  className="mt-5 flex w-full items-center justify-center rounded-full bg-[var(--color-gold)] hover:bg-[#b8913f] px-6 py-4 text-[15px] font-semibold text-white transition-colors"
+                >
+                  {zi && !ePeAzi ? `Comandă pentru ${eticheta(zi.ziua, today)}` : "Comandă acum"} · plată cu cardul
+                </Link>
+              ) : zi && comandaOnline ? (
+                <p className="mt-4 text-[13.5px] text-[#1a1714]/65">{zi.mesaj}</p>
+              ) : null}
+              {!comandaOnline && (
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {comenzi.map((c) => (
+                    <a
+                      key={c.oras}
+                      href={c.whatsapp}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25d366] hover:bg-[#1fb857] text-white text-[14px] font-semibold px-5 py-3.5 transition-colors"
+                    >
+                      <WhatsAppIcon /> Comandă pe WhatsApp · {c.oras}
+                    </a>
+                  ))}
+                </div>
+              )}
+              {comandaOnline && m && !m.urmatoareaZiCunoscuta && !ziAzi && (
+                <p className="mt-3 text-[13px] text-[#1a1714]/55">Următorul meniu îl anunțăm în curând, aici și pe Facebook.</p>
+              )}
+              <p className="mt-4 text-[12.5px] text-[#1a1714]/55">
+                Livrăm luni–vineri, 11:00–15:00, în Vulcan și Petroșani.{" "}
+                {comandaOnline ? "Preferi la telefon? " : "Comenzi la telefon: "}
+                {comenzi.map((c, i) => (
+                  <span key={c.oras}>
+                    {i > 0 && " · "}
+                    {c.oras}{" "}
+                    <a href={`tel:+40${c.telefon.slice(1)}`} className="font-semibold text-[#1a1714] hover:text-[#a8822f]">
+                      {c.telefon.replace(/(\d{4})(\d{3})(\d{3})/, "$1 $2 $3")}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            </div>
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl">
+              <Image src="/images/box-gallery-1.jpg" alt="Meniul zilei Trilogy Box în caserole" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+              <span className="absolute left-3 bottom-3 rounded-lg bg-white/90 px-3 py-2 text-[12px]">Gătit în dimineața livrării în bucătăria Trilogy · livrat cald</span>
+            </div>
           </div>
         </section>
 
-        {/* TODAY + ORDER */}
-        <section className="bg-[#f9f7f3] py-12 sm:py-16">
-          <div className={`${wrap} grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-8 lg:gap-12 items-start`}>
-            <div className="rounded-2xl border border-[var(--color-gold)]/50 bg-white p-6 sm:p-8">
-              <p className="text-[10px] tracking-[0.22em] uppercase text-[var(--color-gold)] font-semibold mb-1">Azi</p>
-              <h2 className="text-[22px] sm:text-[26px] font-bold mb-5" style={{ fontFamily: playfair }}>{ziLunga(today)}</h2>
-              {deAzi ? (
-                <MeniuZi zi={deAzi} />
-              ) : (
-                <div className="text-[14px] text-[#1a1714]/65 leading-relaxed">
-                  {urmatoarele[0] ? (
-                    <>
-                      <p className="mb-4">Azi nu livrăm. Următorul meniu este pentru <strong className="text-[#1a1714]">{ziLunga(urmatoarele[0].data)}</strong>:</p>
-                      <MeniuZi zi={urmatoarele[0]} />
-                    </>
-                  ) : (
-                    <p>
-                      Meniul zilei îl postăm în fiecare dimineață pe{" "}
-                      <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="text-[var(--color-gold)] font-semibold hover:underline">pagina noastră de Facebook</a>.
-                      Ne poți scrie și pe WhatsApp să afli ce gătim azi.
-                    </p>
-                  )}
+        {/* CUM COMANZI */}
+        {comandaOnline && (
+          <section className="border-b border-black/[0.07]">
+            <div className={`${wrap} grid sm:grid-cols-3 gap-5 py-7`}>
+              {[
+                ["Alegi orașul și ora", "Intervale de 30 de minute, între 11:00 și 15:00."],
+                ["Plătești cu cardul", "Visa, Mastercard, Google Pay, Apple Pay, prin Raiffeisen Bank."],
+                ["Primești confirmarea", "Pe e-mail, iar șoferul vine la ora aleasă."],
+              ].map(([t, d], i) => (
+                <div key={t} className="flex gap-3 text-[13px] leading-snug">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f5f1e8] font-semibold text-[#a8822f]">{i + 1}</span>
+                  <span><b className="block text-[14px]">{t}</b><span className="text-[#1a1714]/60">{d}</span></span>
                 </div>
-              )}
+              ))}
             </div>
+          </section>
+        )}
 
-            <div>
-              {comandaMeniulZileiActiva() && (
-                <div className="mb-8 rounded-2xl border-2 border-[var(--color-gold)] bg-white p-5">
-                  <h2 className="text-[20px] sm:text-[22px] font-bold mb-1" style={{ fontFamily: playfair }}>Comandă online</h2>
-                  <p className="text-[13px] text-[#1a1714]/60 leading-relaxed mb-4">
-                    Alegi ziua, ora și plătești cu cardul pe site sau la livrare. De azi pentru mâine, din seara de dinainte.
-                  </p>
-                  <Link
-                    href="/trilogy-box/comanda"
-                    className="flex w-full items-center justify-center rounded-full bg-[#141210] px-6 py-3.5 text-[14px] font-semibold tracking-wide text-white hover:bg-black transition-colors"
+        {/* SĂPTĂMÂNA */}
+        {saptamana.some((z) => z.feluri.length > 0) && (
+          <section className="py-12 sm:py-14">
+            <div className={wrap}>
+              <h2 className="text-[24px] sm:text-[30px] font-bold mb-5" style={{ fontFamily: playfair }}>
+                {saptamana[0] && saptamana[0].ziua > today ? "Săptămâna viitoare" : "Săptămâna asta"}
+              </h2>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                {saptamana.map((z) => (
+                  <div
+                    key={z.ziua}
+                    className={`rounded-xl border p-3.5 text-[13px] leading-snug ${
+                      z.ziua === today ? "border-[var(--color-gold)] bg-[#fffaf0]" : z.inchisa ? "border-black/[0.06] bg-[#f4f1ec] text-[#1a1714]/55" : "border-black/[0.08] bg-white"
+                    } ${z.ziua < today ? "opacity-60" : ""}`}
                   >
-                    Comandă meniul zilei
-                  </Link>
-                  <p className="mt-3 text-center text-[11px] text-[#1a1714]/50">Visa · Mastercard · Google Pay · Apple Pay · plată securizată prin Raiffeisen Bank</p>
-                </div>
-              )}
-              <h2 className="text-[20px] sm:text-[22px] font-bold mb-2" style={{ fontFamily: playfair }}>{comandaMeniulZileiActiva() ? "Sau pe WhatsApp" : "Comandă pe WhatsApp"}</h2>
-              <p className="text-[13px] text-[#1a1714]/60 leading-relaxed mb-5">
-                Alege orașul: se deschide WhatsApp cu mesajul gata completat. Scrii doar numele, numărul de porții, adresa și ora la
-                care vrei livrarea.
-              </p>
-              <div className="space-y-3">
-                {comenzi.map((c) => (
-                  <div key={c.oras} className="flex items-center gap-3 rounded-xl border border-black/[0.08] bg-white px-4 py-3">
-                    <div className="min-w-0">
-                      <div className="text-[10px] uppercase tracking-wide text-[#1a1714]/45">{c.oras}</div>
-                      <a href={`tel:+40${c.telefon.slice(1)}`} className="text-[15px] font-bold hover:text-[var(--color-gold)] transition-colors">
-                        {c.telefon.replace(/(\d{4})(\d{3})(\d{3})/, "$1 $2 $3")}
-                      </a>
-                    </div>
-                    <a
-                      href={c.whatsapp}
-                      className="ml-auto shrink-0 inline-flex items-center gap-2 rounded-full bg-[#25d366] hover:bg-[#1fb857] text-white text-[12px] font-semibold px-4 py-2.5 transition-colors"
-                    >
-                      <WhatsAppIcon /> Comandă
-                    </a>
+                    <b className="block mb-1 text-[11.5px] text-[#a8822f]">
+                      {formatZi(z.ziua, { weekday: "long", day: "numeric" })}{z.ziua === today ? " · azi" : ""}
+                    </b>
+                    {z.inchisa ? "Nu livrăm" : z.feluri.length ? z.feluri.filter((n, i) => i < 2).map((n) => <div key={n}>{n}</div>) : <span className="italic text-[#1a1714]/45">Se anunță</span>}
                   </div>
                 ))}
               </div>
-              <ul className="mt-6 space-y-2 text-[13px] text-[#1a1714]/60">
-                <li>Preluăm comenzile de la 09:30.</li>
-                <li>Livrăm luni–vineri, între 11:00 și 15:00, în Vulcan și Petroșani.</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* UPCOMING */}
-        {urmatoarele.length > 0 && (
-          <section className="py-12 sm:py-16">
-            <div className={`${wrap} max-w-3xl`}>
-              <p className="text-[10px] tracking-[0.22em] uppercase text-[var(--color-gold)] font-semibold mb-1">Planificat</p>
-              <h2 className="text-[24px] sm:text-[30px] font-bold mb-6" style={{ fontFamily: playfair }}>Următoarele zile</h2>
-              <div className="divide-y divide-black/[0.07] border-y border-black/[0.07]">
-                {urmatoarele.map((z) => (
-                  <RandZi key={z.data} zi={z} />
-                ))}
-              </div>
-              <p className="mt-3 text-[12px] text-[#1a1714]/45">Se pot face mici modificări în funcție de ce găsim proaspăt la furnizori.</p>
+              <p className="mt-3 text-[12px] text-[#1a1714]/45">Salata și desertul se anunță în dimineața fiecărei zile.</p>
             </div>
           </section>
         )}
 
         {/* HISTORY */}
         {saptamani.size > 0 && (
-          <section className={`py-12 sm:py-16 ${urmatoarele.length > 0 ? "bg-[#f9f7f3]" : ""}`}>
+          <section className="py-12 sm:py-16 bg-[#f9f7f3]">
             <div className={`${wrap} max-w-3xl`}>
               <p className="text-[10px] tracking-[0.22em] uppercase text-[var(--color-gold)] font-semibold mb-1">Ultimele 4 săptămâni</p>
               <h2 className="text-[24px] sm:text-[30px] font-bold mb-2" style={{ fontFamily: playfair }}>Ce am gătit recent</h2>
@@ -252,11 +346,11 @@ export default function TrilogyBoxPage() {
             <dl className="space-y-6 text-[14px] leading-relaxed">
               <div>
                 <dt className="font-semibold mb-1">Ce primesc într-un meniu?</dt>
-                <dd className="text-[#1a1714]/65">Un fel 1 (ciorbă sau supă) și un fel 2 cu garnitură, gătite în aceeași dimineață în bucătăria Restaurant Trilogy din Vulcan.</dd>
+                <dd className="text-[#1a1714]/65">Un fel 1 (ciorbă sau supă), un fel 2 cu garnitură, salată și desert, gătite în aceeași dimineață în bucătăria Restaurant Trilogy din Vulcan.</dd>
               </div>
               <div>
                 <dt className="font-semibold mb-1">Cum comand?</dt>
-                <dd className="text-[#1a1714]/65">Pe WhatsApp, cu butoanele de mai sus, sau telefonic la numărul orașului tău. Preluăm comenzile de la 09:30.</dd>
+                <dd className="text-[#1a1714]/65">{comandaOnline ? "Pe site, cu plata cu cardul, sau telefonic la numărul orașului tău." : "Telefonic la numărul orașului tău sau pe WhatsApp."} Comenzile pentru ziua următoare se deschid din seara de dinainte, iar când se termină meniurile de azi le poți face imediat.</dd>
               </div>
               <div>
                 <dt className="font-semibold mb-1">Când și unde livrați?</dt>
