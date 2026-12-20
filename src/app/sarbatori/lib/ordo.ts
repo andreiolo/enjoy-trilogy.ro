@@ -111,3 +111,45 @@ export async function plataOnlineActiva(): Promise<boolean> {
     return false;
   }
 }
+
+/** Meniul zilei din ORDO, pentru pagina Trilogy Box (azi, următoarea zi de livrare, săptămâna). */
+export interface MeniulZileiOrdo {
+  ok: true;
+  comandaActiva?: boolean;
+  plataOnline: boolean;
+  urmatoareaZiCunoscuta?: boolean;
+  inchideLa: string;
+  deschideCuOZiInainteLa: string;
+  zile: {
+    ziua: string;
+    titlu: string;
+    deschis: boolean;
+    mesaj: string;
+    feluri: { tip: string; nume: string }[];
+    preturi: { meniu: number; fel1: number; fel2: number };
+    orase: { oras: string; meniuriRamase?: number | null; epuizat?: boolean; deschis?: boolean }[];
+  }[];
+  saptamana?: { ziua: string; titlu: string; inchisa: boolean; feluri: string[] }[];
+}
+
+/**
+ * Citește meniul zilei din ORDO pe serverul site-ului. Se ține 60 de secunde (cifrele de pe
+ * oraș se schimbă cu fiecare comandă). La orice eroare întoarce null: pagina arată meniul vechi.
+ */
+export async function meniulZileiDinOrdo(): Promise<MeniulZileiOrdo | null> {
+  if (!ordoConfigured()) return null;
+  try {
+    const headers: Record<string, string> = { "x-ordo-site-key": process.env.ORDO_API_KEY!, accept: "application/json" };
+    if (process.env.ORDO_VERCEL_BYPASS) headers["x-vercel-protection-bypass"] = process.env.ORDO_VERCEL_BYPASS;
+    const res = await fetch(`${base()}/api/public/${encodeURIComponent(process.env.ORDO_SLUG!)}/meniul-zilei`, {
+      headers,
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return null;
+    const d = (await res.json()) as MeniulZileiOrdo;
+    return d?.ok ? d : null;
+  } catch {
+    return null;
+  }
+}
