@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Header, Footer, CookiePopup, wrap, playfair } from "../components/SiteChrome";
 import { meniuTrilogyBox, type ZiMeniu } from "./meniu-data";
-import { comandaMeniulZileiActiva, meniulZileiDinOrdo, type MeniulZileiOrdo } from "../sarbatori/lib/ordo";
+import { TEXT_NIVEL, comandaMeniulZileiActiva, meniulZileiDinOrdo, type MeniulZileiOrdo } from "../sarbatori/lib/ordo";
 
 // Meniul vine din ORDO (azi, următoarea zi de livrare, câte meniuri mai sunt pe oraș):
 // pagina se reface cel mult o dată pe minut.
@@ -84,8 +84,10 @@ function stareOras(o: ZiOrdo["orase"][number], zi: ZiOrdo, m: MeniulZileiOrdo, t
     return { text: alta ? `Epuizat azi · comandă pentru ${eticheta(alta.ziua, today)}` : "Epuizat azi", ton: "gata" };
   }
   if (o.deschis === false) return { text: zi.ziua === today ? "Comenzile s-au închis" : `Comenzi de la ${m.deschideCuOZiInainteLa}`, ton: "inchis" };
-  if (o.meniuriRamase != null && o.meniuriRamase <= 10) return { text: `Încă ${o.meniuriRamase} ${o.meniuriRamase === 1 ? "meniu" : "meniuri"}`, ton: "putin" };
-  return { text: "Disponibil", ton: "ok" };
+  // Fara cifre pentru clienti: doar o stare, mereu adevarata.
+  const nivel = o.nivel && o.nivel !== "epuizat" ? o.nivel : "din_timp";
+  const minute = zi.ziua === today && zi.minuteRamase ? ` · mai ai ${zi.minuteRamase} min` : "";
+  return { text: TEXT_NIVEL[nivel] + minute, ton: nivel === "din_timp" && !minute ? "ok" : "putin" };
 }
 
 const TON: Record<Stare["ton"], string> = {
