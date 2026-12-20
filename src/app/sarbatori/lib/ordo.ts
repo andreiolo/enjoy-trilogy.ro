@@ -7,6 +7,14 @@
 //   ORDO_SLUG           restaurantul în ORDO (ex. trilogy)
 //   ORDO_VERCEL_BYPASS  doar pe Preview: trece de protecția Vercel a ORDO-ului de test
 
+/** Starea meniurilor pentru client, fara cifre (le vede doar dispecerul). */
+export type NivelMeniu = "din_timp" | "repede" | "ultimele" | "epuizat";
+export const TEXT_NIVEL: Record<Exclude<NivelMeniu, "epuizat">, string> = {
+  din_timp: "Comandă din timp",
+  repede: "Se vinde repede",
+  ultimele: "Ultimele porții de azi",
+};
+
 export function ordoConfigured(): boolean {
   return Boolean(process.env.ORDO_API_URL && process.env.ORDO_API_KEY && process.env.ORDO_SLUG);
 }
@@ -127,7 +135,9 @@ export interface MeniulZileiOrdo {
     mesaj: string;
     feluri: { tip: string; nume: string }[];
     preturi: { meniu: number; fel1: number; fel2: number };
-    orase: { oras: string; meniuriRamase?: number | null; epuizat?: boolean; deschis?: boolean }[];
+    orase: { oras: string; meniuriRamase?: number | null; nivel?: NivelMeniu; epuizat?: boolean; deschis?: boolean }[];
+    /** Azi, in ultima ora inainte de inchidere: minutele ramase de comandat. */
+    minuteRamase?: number | null;
   }[];
   saptamana?: { ziua: string; titlu: string; inchisa: boolean; feluri: string[] }[];
 }

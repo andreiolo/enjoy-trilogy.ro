@@ -15,9 +15,9 @@ const COS = "mz-cos";
 
 type Produs = "meniu" | "fel1" | "fel2";
 interface IntervalPublic { interval: string; libere: number; disponibil: boolean }
-interface OrasPublic { oras: string; intervale: IntervalPublic[]; meniuriRamase?: number | null; epuizat?: boolean; mesajEpuizat?: string | null; deschis?: boolean }
+interface OrasPublic { oras: string; intervale: IntervalPublic[]; meniuriRamase?: number | null; nivel?: "din_timp" | "repede" | "ultimele" | "epuizat"; epuizat?: boolean; mesajEpuizat?: string | null; deschis?: boolean }
 interface ZiPublica {
-  ziua: string; titlu: string; deschis: boolean; mesaj: string;
+  ziua: string; titlu: string; deschis: boolean; mesaj: string; minuteRamase?: number | null;
   feluri: { tip: string; nume: string }[];
   preturi: Record<Produs, number>;
   orase: OrasPublic[];
@@ -218,13 +218,14 @@ export function ComandaMeniulZilei() {
               </div>
             )}
             {zi && <p className={zi.deschis ? "note" : "warn"}>{zi.mesaj}</p>}
+            {zi?.deschis && zi.minuteRamase ? <p className="warn">Mai ai {zi.minuteRamase} {zi.minuteRamase === 1 ? "minut" : "minute"} să comanzi pentru azi.</p> : null}
 
             <p className="lbl">Unde livrăm?</p>
             <div className="towns">
               {(zi?.orase ?? []).map((o) => (
                 <button key={o.oras} className="opt" aria-pressed={o.oras === oras} onClick={() => { setOras(o.oras); setSlot(null); setStrada(""); }}>
                   <b>{o.oras}</b>
-                  {o.epuizat ? <small>Epuizat</small> : o.deschis === false ? <small>Încă nu</small> : o.meniuriRamase != null && o.meniuriRamase <= 10 ? <small>Încă {o.meniuriRamase} {o.meniuriRamase === 1 ? "meniu" : "meniuri"}</small> : null}
+                  {o.epuizat ? <small>Epuizat</small> : o.deschis === false ? <small>Încă nu</small> : o.nivel === "ultimele" ? <small>Ultimele porții de azi</small> : o.nivel === "repede" ? <small>Se vinde repede</small> : <small>Comandă din timp</small>}
                 </button>
               ))}
             </div>
