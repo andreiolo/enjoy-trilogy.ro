@@ -101,14 +101,20 @@ const TON: Record<Stare["ton"], string> = {
 export default async function TrilogyBoxPage() {
   const today = azi();
   const meniu = [...meniuTrilogyBox].sort((a, b) => a.data.localeCompare(b.data));
-  const dinUrma = meniu.filter((z) => z.data < today && z.data >= adunaZile(today, -ISTORIC_ZILE)).reverse();
+  const m = await meniulZileiDinOrdo();
+
+  // "Ce am gătit recent": din ORDO; lista din meniu-data.ts completează doar zilele pe care ORDO nu le are.
+  const recent = new Map<string, ZiMeniu>();
+  for (const z of meniu) if (z.data < today && z.data >= adunaZile(today, -ISTORIC_ZILE)) recent.set(z.data, z);
+  for (const z of m?.istoric ?? []) {
+    if (z.ziua < today && z.ziua >= adunaZile(today, -ISTORIC_ZILE) && z.fel1 && z.fel2) recent.set(z.ziua, { data: z.ziua, fel1: z.fel1, fel2: z.fel2 });
+  }
+  const dinUrma = [...recent.values()].sort((a, b) => b.data.localeCompare(a.data));
   const saptamani = new Map<string, ZiMeniu[]>();
   for (const z of dinUrma) {
     const luni = luniDinSaptamana(z.data);
     saptamani.set(luni, [...(saptamani.get(luni) ?? []), z]);
   }
-
-  const m = await meniulZileiDinOrdo();
   const ziAzi = m?.zile.find((z) => z.ziua === today && z.feluri.length > 0) ?? null;
   const ziUrm = m?.zile.find((z) => z.ziua > today && z.feluri.length > 0) ?? null;
   // Ziua din fața paginii: azi cât se mai poate comanda, apoi următoarea zi de livrare.
