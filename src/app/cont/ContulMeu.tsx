@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "../sarbatori/comanda.css";
 import "./cont.css";
+import { StradaInput } from "../sarbatori/StradaInput";
 import { Telefon, telefonGol, telefonProblema, telefonDeTrimis, type ValTelefon } from "../sarbatori/Telefon";
 import { api, LUNI, telefonAscuns, valTelefonDin, type AdresaCont, type ContClient, type RaspunsEu } from "./contApi";
 
@@ -310,7 +311,7 @@ function Cont({ cont, orase, comandaActiva, reincarca, laStergere }: { cont: Con
 
         <div className="sec">
           <h2>Comenzile mele <small>de pe site</small></h2>
-          {cont.comenzi.length === 0 && <p className="muted" style={{ margin: 0 }}>Încă nu ai comenzi date din cont. Comenzile date la telefon nu apar aici.</p>}
+          {cont.comenzi.length === 0 && <p className="muted" style={{ margin: 0 }}>Încă nu ai comenzi aici. Vezi aici doar comenzile făcute pe site cât ești intrat în cont; cele date la telefon sau pe WhatsApp nu apar.</p>}
           {cont.comenzi.map((o) => (
             <div className="it" key={o.numar}>
               <div className="tx">
@@ -370,7 +371,11 @@ function Cont({ cont, orase, comandaActiva, reincarca, laStergere }: { cont: Con
 function FormAdresa({ adresa, orase, inchide, laSalvare }: { adresa: AdresaCont | null; orase: string[]; inchide: () => void; laSalvare: () => Promise<void> }) {
   const [eticheta, setEticheta] = useState(adresa?.eticheta ?? "");
   const [oras, setOras] = useState(adresa?.oras ?? orase[0] ?? "");
-  const [text, setText] = useState(adresa?.adresa ?? "");
+  // Strada (cu sugestii din lista orasului) + numar/bloc; adresa salvata = "Strada, numar".
+  const virgula = (adresa?.adresa ?? "").indexOf(",");
+  const [strada, setStrada] = useState(virgula >= 0 ? (adresa?.adresa ?? "").slice(0, virgula).trim() : adresa?.adresa ?? "");
+  const [nr, setNr] = useState(virgula >= 0 ? (adresa?.adresa ?? "").slice(virgula + 1).trim() : "");
+  const text = [strada.trim(), nr.trim()].filter(Boolean).join(", ");
   const [obs, setObs] = useState(adresa?.observatii ?? "");
   const [eroare, setEroare] = useState<string | null>(null);
   const [ocupat, setOcupat] = useState(false);
@@ -401,7 +406,8 @@ function FormAdresa({ adresa, orase, inchide, laSalvare }: { adresa: AdresaCont 
         <div className="towns">
           {orase.map((o) => <button key={o} className="opt" aria-pressed={oras === o} onClick={() => setOras(o)}>{o}</button>)}
         </div>
-        <div className="fld" style={{ marginTop: 14 }}><label htmlFor="a-tx">Adresa</label><input id="a-tx" value={text} onChange={(e) => setText(e.target.value)} placeholder="Strada, număr, bloc, scară, apartament" /></div>
+        <div className="fld" style={{ marginTop: 14 }}><label htmlFor="a-str">Strada{oras ? ` din ${oras}` : ""}</label><StradaInput id="a-str" localitate={oras || null} value={strada} onChange={setStrada} urmatorul="a-nr" /></div>
+        <div className="fld"><label htmlFor="a-nr">Număr, bloc, scară, apartament</label><input id="a-nr" value={nr} onChange={(e) => setNr(e.target.value)} placeholder="ex. nr. 26 sau bl. 3, sc. A, ap. 12" /></div>
         <div className="fld"><label htmlFor="a-obs">Observații pentru șofer (opțional)</label><input id="a-obs" value={obs} onChange={(e) => setObs(e.target.value)} placeholder="ex. interfon 3#, sună înainte" /></div>
         {eroare && <p className="err">{eroare}</p>}
         <button className="go" style={{ width: "100%" }} disabled={ocupat} onClick={salveaza}>Salvează adresa</button>
