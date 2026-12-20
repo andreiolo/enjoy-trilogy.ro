@@ -141,6 +141,16 @@ export default async function TrilogyBoxPage() {
 
   const f = zi ? feluriZi(zi) : null;
   const ePeAzi = zi?.ziua === today;
+  const minim = m?.comandaMinima ?? 0;
+  // Stările pe oraș apar doar când e ceva de spus (se vinde repede, epuizat, închis).
+  const staricuProbleme = zi && m ? zi.orase.map((o) => ({ oras: o.oras, st: stareOras(o, zi, m, today) })).filter((x) => x.st.ton !== "ok") : [];
+  const exempleMinim: string[] = [];
+  if (zi && minim > 0) {
+    const p = zi.preturi;
+    if (p.meniu >= minim) exempleMinim.push("un meniu complet");
+    if (p.fel1 > 0 && p.fel1 * 2 >= minim) exempleMinim.push("de două ori felul 1");
+    if (p.fel1 > 0 && p.fel2 > 0 && p.fel1 + p.fel2 >= minim) exempleMinim.push("felul 1 + felul 2");
+  }
 
   return (
     <>
@@ -156,35 +166,37 @@ export default async function TrilogyBoxPage() {
         {/* MENIUL DE AZI */}
         <section className="bg-[#f7f3eb]">
           <div className={`${wrap} py-10 sm:py-14`}>
-            <div className="max-w-2xl">
-              <p className="text-[10px] tracking-[0.28em] uppercase text-[#a8822f] font-semibold mb-2">
-                Trilogy Box · {zi ? (ePeAzi ? "Meniul de azi" : `Meniul de ${eticheta(zi.ziua, today)}`) : "Meniul zilei"}
+            <div className="max-w-xl">
+              <p className="text-[11px] tracking-[0.22em] uppercase text-[#8a6a25] font-semibold mb-1.5">
+                {zi ? `${eticheta(zi.ziua, today) === "azi" ? "Azi" : eticheta(zi.ziua, today) === "mâine" ? "Mâine" : "Trilogy Box"} · ${ziScurta(zi.ziua)}` : "Trilogy Box · meniul zilei"}
               </p>
-              <h1 className="text-[30px] sm:text-[40px] font-bold leading-[1.08] mb-5" style={{ fontFamily: playfair }}>
-                {zi ? zi.titlu : ziLunga(today)}
+              <h1 className="text-[30px] sm:text-[40px] font-bold leading-[1.1] mb-5" style={{ fontFamily: playfair }}>
+                {zi ? (ePeAzi ? "Ce gătim azi" : eticheta(zi.ziua, today) === "mâine" ? "Ce gătim mâine" : `Ce gătim ${eticheta(zi.ziua, today)}`) : ziLunga(today)}
               </h1>
 
               {zi && f ? (
-                <div className="rounded-2xl border border-black/[0.08] bg-white p-5 sm:p-6">
-                  <dl className="divide-y divide-black/[0.07]">
-                    {([
-                      ["Felul 1", f.fel1],
-                      ["Felul 2", f.fel2],
-                      ["Salată", f.salata],
-                      ["Desert", f.desert],
-                    ] as [string, string][]).map(([et, val]) => (
-                      <div key={et} className="flex gap-4 py-2.5">
-                        <dt className="w-[70px] shrink-0 pt-0.5 text-[11px] uppercase tracking-[0.08em] text-[#1a1714]/45">{et}</dt>
-                        <dd className={`text-[15px] sm:text-[17px] ${val ? "font-semibold" : "italic text-[#1a1714]/45"}`}>{val || "se anunță dimineața"}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                <div className="flex flex-col gap-3">
+                  <CardFel nr="1" eticheta="Felul unu" nume={f.fel1} pret={zi.preturi.fel1} inchis={false} />
+                  <CardFel nr="2" eticheta="Felul doi" nume={f.fel2} pret={zi.preturi.fel2} inchis />
                   {zi.preturi.meniu > 0 && (
-                    <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <b className="text-[28px] font-bold" style={{ fontFamily: playfair }}>{zi.preturi.meniu} lei</b>
-                      <span className="text-[12.5px] text-[#1a1714]/55">
-                        meniul complet{zi.preturi.fel1 > 0 ? ` · felul 1 singur ${zi.preturi.fel1} lei` : ""}{zi.preturi.fel2 > 0 ? ` · felul 2 singur ${zi.preturi.fel2} lei` : ""}
-                      </span>
+                    <div className="relative mt-2 rounded-[22px] border-2 border-[var(--color-gold)] bg-white px-5 pb-5 pt-6 sm:px-6">
+                      {zi.preturi.fel1 + zi.preturi.fel2 > zi.preturi.meniu && (
+                        <span className="absolute -top-3 left-5 rounded-full bg-[#4f6b1f] px-3 py-1 text-[11px] font-semibold text-white">
+                          în loc de {zi.preturi.fel1 + zi.preturi.fel2} lei
+                        </span>
+                      )}
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h2 className="text-[22px] font-bold" style={{ fontFamily: playfair }}>Meniu complet</h2>
+                        <b className="text-[34px] font-bold leading-none whitespace-nowrap" style={{ fontFamily: playfair }}>{zi.preturi.meniu} lei</b>
+                      </div>
+                      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-[13.5px]">
+                        {["Felul 1", "Felul 2", f.salata || "Salată", f.desert || "Desert", "Pâine de casă"].map((t) => (
+                          <li key={t} className="flex items-start gap-2">
+                            <Bifa />
+                            <span>{t}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )}
                 </div>
@@ -197,30 +209,32 @@ export default async function TrilogyBoxPage() {
                 </p>
               )}
 
-              {zi && comandaOnline && m && (
-                <div className="mt-4 grid grid-cols-2 gap-2.5">
-                  {zi.orase.map((o) => {
-                    const st = stareOras(o, zi, m, today);
-                    return (
-                      <div key={o.oras} className={`rounded-xl border px-3.5 py-2.5 ${st.ton === "gata" ? "border-[#ecc9c6] bg-[#faf3f2]" : "border-black/[0.1] bg-white"}`}>
-                        <b className="block text-[14px]">{o.oras}</b>
-                        <small className={`text-[12px] ${TON[st.ton]}`}>● {st.text}</small>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
               {poateComanda ? (
-                <Link
-                  href="/trilogy-box/comanda"
-                  className="mt-5 flex w-full items-center justify-center rounded-full bg-[var(--color-gold)] hover:bg-[#b8913f] px-6 py-4 text-[15px] font-semibold text-white transition-colors"
-                >
-                  {zi && !ePeAzi ? `Comandă pentru ${eticheta(zi.ziua, today)}` : "Comandă acum"} · plată cu cardul
-                </Link>
+                <>
+                  <Link
+                    href="/trilogy-box/comanda"
+                    className="mt-5 flex w-full items-center justify-center rounded-full bg-[var(--color-gold)] hover:bg-[#b8913f] px-6 py-4 text-[15px] font-semibold text-white transition-colors"
+                  >
+                    Comandă în 1 minut
+                  </Link>
+                  <div className="mt-3 flex justify-center gap-1.5">
+                    {["Card", "Google Pay", "Apple Pay"].map((t) => (
+                      <span key={t} className="rounded-lg border border-black/[0.15] bg-white px-3 py-1.5 text-[12px] font-semibold">{t}</span>
+                    ))}
+                  </div>
+                </>
               ) : zi && comandaOnline ? (
                 <p className="mt-4 text-[13.5px] text-[#1a1714]/65">{zi.mesaj}</p>
               ) : null}
+
+              {zi && comandaOnline && m && staricuProbleme.length > 0 && (
+                <p className="mt-3 text-center text-[12.5px]">
+                  {staricuProbleme.map(({ oras, st }, i) => (
+                    <span key={oras} className={TON[st.ton]}>{i > 0 && " · "}{oras}: {st.text}</span>
+                  ))}
+                </p>
+              )}
+
               {!comandaOnline && (
                 <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {comenzi.map((c) => (
@@ -237,9 +251,34 @@ export default async function TrilogyBoxPage() {
               {comandaOnline && m && !m.urmatoareaZiCunoscuta && !ziAzi && (
                 <p className="mt-3 text-[13px] text-[#1a1714]/55">Următorul meniu îl anunțăm în curând, aici și pe Facebook.</p>
               )}
-              <p className="mt-4 text-[12.5px] text-[#1a1714]/55">
-                Livrăm luni–vineri, 11:00–15:00, în Vulcan și Petroșani.{" "}
-                {comandaOnline ? "Preferi la telefon? " : "Comenzi la telefon: "}
+              <p className="mt-3 text-center text-[12.5px] text-[#1a1714]/65">
+                {comandaOnline && minim > 0 ? `Comandă minimă ${minim} lei · ` : ""}livrăm în Vulcan și Petroșani, 11:00–15:00
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* BINE DE ȘTIUT */}
+        <section className="border-b border-black/[0.07]">
+          <div className={`${wrap} py-10`}>
+            <div className="max-w-xl">
+              <h2 className="text-[22px] sm:text-[26px] font-bold mb-4" style={{ fontFamily: playfair }}>Bine de știut</h2>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  ...(comandaOnline && minim > 0 ? [[`${minim} lei`, "comanda minimă"]] : []),
+                  ["11–15", "luni–vineri, alegi ora"],
+                  ["2 orașe", "Vulcan și Petroșani"],
+                ].map(([t, d]) => (
+                  <div key={t} className="rounded-2xl bg-[#f7f3eb] px-3 py-3.5">
+                    <b className="block text-[20px] sm:text-[22px] font-bold leading-tight" style={{ fontFamily: playfair }}>{t}</b>
+                    <span className="mt-1 block text-[11.5px] leading-snug text-[#1a1714]/70">{d}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-[13px] leading-relaxed text-[#1a1714]/70">
+                {exempleMinim.length > 0 && <>Ajungi la comanda minimă cu {listaRo(exempleMinim)}. </>}
+                {comandaOnline && <>Livrarea e gratuită, plata se face online, iar confirmarea vine pe e-mail. </>}
+                Preferi la telefon?{" "}
                 {comenzi.map((c, i) => (
                   <span key={c.oras}>
                     {i > 0 && " · "}
@@ -253,24 +292,6 @@ export default async function TrilogyBoxPage() {
             </div>
           </div>
         </section>
-
-        {/* CUM COMANZI */}
-        {comandaOnline && (
-          <section className="border-b border-black/[0.07]">
-            <div className={`${wrap} grid sm:grid-cols-3 gap-5 py-7`}>
-              {[
-                ["Alegi orașul și ora", "Intervale de 30 de minute, între 11:00 și 15:00."],
-                ["Plătești cu cardul", "Visa, Mastercard, Google Pay, Apple Pay, prin Raiffeisen Bank."],
-                ["Primești confirmarea", "Pe e-mail, iar șoferul vine la ora aleasă."],
-              ].map(([t, d], i) => (
-                <div key={t} className="flex gap-3 text-[13px] leading-snug">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f5f1e8] font-semibold text-[#a8822f]">{i + 1}</span>
-                  <span><b className="block text-[14px]">{t}</b><span className="text-[#1a1714]/60">{d}</span></span>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
 
         {/* SĂPTĂMÂNA */}
         {saptamana.some((z) => z.feluri.length > 0) && (
@@ -377,6 +398,40 @@ export default async function TrilogyBoxPage() {
       <Footer />
       <CookiePopup />
     </>
+  );
+}
+
+function listaRo(x: string[]): string {
+  return x.length < 2 ? x.join("") : `${x.slice(0, -1).join(", ")} sau ${x[x.length - 1]}`;
+}
+
+function Bifa() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true" className="mt-[3px] shrink-0">
+      <path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#4f6b1f" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Un fel din meniul zilei: auriu pentru felul 1, închis pentru felul 2, cu cifra mare în fundal. */
+function CardFel({ nr, eticheta, nume, pret, inchis }: { nr: string; eticheta: string; nume: string; pret: number; inchis: boolean }) {
+  return (
+    <div className={`relative overflow-hidden rounded-[22px] px-6 pb-5 pt-5 text-white ${inchis ? "bg-[#17130f]" : "bg-[var(--color-gold)]"}`}>
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute -right-2 -top-7 text-[150px] font-bold leading-none ${inchis ? "text-[#c9a050]/20" : "text-white/20"}`}
+        style={{ fontFamily: playfair }}
+      >
+        {nr}
+      </span>
+      <p className={`relative text-[10px] uppercase tracking-[0.2em] ${inchis ? "text-[#d4b574]" : "text-white/85"}`}>{eticheta}</p>
+      <p className="relative mt-2 max-w-[85%] text-[25px] font-bold leading-[1.15]" style={{ fontFamily: playfair }}>{nume}</p>
+      {pret > 0 && (
+        <span className={`relative mt-3 inline-block rounded-full px-3 py-1 text-[12.5px] ${inchis ? "bg-white/[0.12]" : "bg-white/20"}`}>
+          doar felul {nr} · <b>{pret} lei</b>
+        </span>
+      )}
+    </div>
   );
 }
 
