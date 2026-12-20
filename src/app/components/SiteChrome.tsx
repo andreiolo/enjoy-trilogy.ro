@@ -45,16 +45,25 @@ export function Header() {
     return () => window.removeEventListener("scroll", fn);
   }, [isHome]);
 
+  const sarbatori = process.env.SARBATORI_ACTIV === "true";
+  const conturi = process.env.CONTURI_ACTIVE === "true";
+  // Bara de pe laptop: doar ce cauta lumea des. Acasa = logo-ul; Povesti din Vale si Contact sunt in subsol.
   const links = [
-    ["/#home", "Acasă"],
-    ...(process.env.SARBATORI_ACTIV === "true" ? [["/sarbatori", "Sărbători"], ["/comanda-mea", "Comanda mea"]] : []),
+    ...(sarbatori ? [["/sarbatori", "Sărbători"]] : []),
     ["/#restaurant", "Restaurant"],
     ["/#menu", "Meniu"],
     ["/trilogy-box", "Trilogy Box"],
     ["/#events", "Evenimente"],
+  ];
+  // Iconita din dreapta: contul clientului cand e pornit, altfel comanda de sarbatori.
+  const cont = conturi ? { href: "/cont", label: "Contul meu" } : sarbatori ? { href: "/comanda-mea", label: "Comanda mea" } : null;
+  // Pe telefon e loc pentru toate.
+  const linksTelefon = [
+    ...links,
+    ...(sarbatori ? [["/comanda-mea", "Comanda mea"]] : []),
+    ...(conturi ? [["/cont", "Contul meu"]] : []),
     ["/povesti-din-vale", "Povești din Vale"],
     ["/#contact", "Contact"],
-    ...(process.env.CONTURI_ACTIVE === "true" ? [["/cont", "Contul meu"]] : []),
   ];
 
   return (
@@ -76,7 +85,7 @@ export function Header() {
           </div>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
+        <nav className="hidden lg:flex items-center gap-7 xl:gap-9">
           {links.map(([href, label]) => (
             <a
               key={href}
@@ -88,6 +97,18 @@ export function Header() {
               {label}
             </a>
           ))}
+          {cont && (
+            <a
+              href={cont.href}
+              title={cont.label}
+              aria-label={cont.label}
+              className={`w-9 h-9 flex items-center justify-center rounded-full border transition-colors duration-300 ${
+                scrolled ? "border-black/10 text-[#1a1714]/60 hover:text-[var(--color-gold)] hover:border-[var(--color-gold)]" : "border-white/25 text-white/70 hover:text-white hover:border-white/60"
+              }`}
+            >
+              <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></svg>
+            </a>
+          )}
           <a
             href="tel:+40728385754"
             className="ml-1 px-7 py-2.5 bg-[var(--color-gold)] text-white text-[10px] font-bold tracking-[0.16em] uppercase rounded-full hover:bg-[#b8913f] transition-all duration-300 shadow-[0_2px_12px_rgba(201,160,80,0.25)]"
@@ -105,9 +126,9 @@ export function Header() {
         </button>
       </div>
 
-      <div className={`lg:hidden transition-all duration-400 overflow-hidden ${open ? "max-h-[520px]" : "max-h-0"}`}>
+      <div className={`lg:hidden transition-all duration-400 overflow-hidden ${open ? "max-h-[640px]" : "max-h-0"}`}>
         <nav className="bg-white/98 backdrop-blur-xl px-5 sm:px-8 pb-6 pt-2 border-t border-black/[0.04] shadow-lg">
-          {links.map(([href, label]) => (
+          {linksTelefon.map(([href, label]) => (
             <a key={href} href={href} onClick={() => setOpen(false)} className="block py-3.5 text-[14px] tracking-[0.04em] text-[#1a1714]/60 hover:text-[var(--color-gold)] border-b border-black/[0.04] last:border-0 transition-colors">
               {label}
             </a>
@@ -138,6 +159,7 @@ export function Footer() {
   const footerLinks = [
     ["/#home", "Acasă"], ["/#restaurant", "Restaurant"], ["/#menu", "Meniu"],
     ["/trilogy-box", "Trilogy Box"], ["/#events", "Evenimente"], ["/povesti-din-vale", "Povești din Vale"], ["/#contact", "Contact"],
+    ...(process.env.SARBATORI_ACTIV === "true" ? [["/comanda-mea", "Comanda mea"]] : []),
   ];
 
   return (
