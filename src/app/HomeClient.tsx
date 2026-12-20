@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { menuData } from "./menu-data";
-import { playfair, wrap, FadeIn, Header, Footer, CookiePopup } from "./components/SiteChrome";
+import { playfair, wrap, FadeIn, Header, Footer, CookiePopup, useCookieConsent, setCookieConsent } from "./components/SiteChrome";
 
 /* ─────────────── HERO ─────────────── */
 function Hero() {
@@ -440,13 +440,7 @@ function ContactSection() {
             </div>
 
             {/* Map */}
-            <div className="rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.04] min-h-[360px] lg:min-h-[400px]">
-              <iframe
-                src="https://www.google.com/maps?q=Restaurant+Trilogy,+Mihai+Viteazu+26,+Vulcan,+Romania&z=17&output=embed"
-                loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen
-                className="border-0 w-full h-full min-h-[360px] lg:min-h-[400px]"
-              />
-            </div>
+            <HartaGoogle />
           </div>
         </FadeIn>
       </div>
@@ -454,6 +448,44 @@ function ContactSection() {
   );
 }
 
+
+/* ─────────────── HARTA ─────────────── */
+/* Harta Google pune cookie-uri Google, deci se încarcă doar după acord: fie "Accept" în banner,
+   fie click pe "Arată harta" (care înseamnă acord și se salvează ca atare). */
+function HartaGoogle() {
+  const acord = useCookieConsent();
+  const [arata, setArata] = useState(false);
+  const cls = "rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-black/[0.04] min-h-[360px] lg:min-h-[400px]";
+  if (acord === "all" || arata) {
+    return (
+      <div className={cls}>
+        <iframe
+          title="Harta Restaurant Trilogy"
+          src="https://www.google.com/maps?q=Restaurant+Trilogy,+Mihai+Viteazu+26,+Vulcan,+Romania&z=17&output=embed"
+          loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen
+          className="border-0 w-full h-full min-h-[360px] lg:min-h-[400px]"
+        />
+      </div>
+    );
+  }
+  return (
+    <div className={`${cls} bg-[#f7f3ec] flex flex-col items-center justify-center text-center p-8 gap-4`}>
+      <p className="text-[14px] text-[#1a1714]/65 max-w-xs leading-relaxed">
+        Harta e de la Google și pune cookie-uri Google. O încărcăm doar dacă ești de acord.
+      </p>
+      <button
+        type="button"
+        onClick={() => { setCookieConsent("all"); setArata(true); }}
+        className="px-5 py-2.5 text-[11px] tracking-wider uppercase bg-[var(--color-gold)] text-white font-bold rounded-full hover:bg-[#b8913f] transition-all cursor-pointer"
+      >
+        Arată harta
+      </button>
+      <a href="https://www.google.com/maps?cid=8367969335751616068" target="_blank" rel="noopener" className="text-[12px] underline text-[#1a1714]/50 hover:text-[#1a1714]">
+        sau deschide în Google Maps
+      </a>
+    </div>
+  );
+}
 
 /* ─────────────── PAGE ─────────────── */
 /** Prima pagina (partea din browser). Bannerul de sarbatori vine gata desenat de pe server, prin `banner`. */
