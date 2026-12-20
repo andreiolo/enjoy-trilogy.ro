@@ -147,9 +147,9 @@ export default async function TrilogyBoxPage() {
   const exempleMinim: string[] = [];
   if (zi && minim > 0) {
     const p = zi.preturi;
+    if (p.fel1 > 0 && p.fel1 * 2 >= minim) exempleMinim.push("de 2 ori felul 1");
+    if (p.fel2 > 0 && p.fel2 * 2 >= minim) exempleMinim.push("de 2 ori felul 2");
     if (p.meniu >= minim) exempleMinim.push("un meniu complet");
-    if (p.fel1 > 0 && p.fel1 * 2 >= minim) exempleMinim.push("de două ori felul 1");
-    if (p.fel1 > 0 && p.fel2 > 0 && p.fel1 + p.fel2 >= minim) exempleMinim.push("felul 1 + felul 2");
   }
 
   return (
