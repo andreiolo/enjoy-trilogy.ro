@@ -5,7 +5,7 @@ import "./cont.css";
 import { Telefon, telefonGol, telefonProblema, telefonDeTrimis, type ValTelefon } from "../sarbatori/Telefon";
 import { api, LUNI, telefonAscuns, valTelefonDin, type AdresaCont, type ContClient, type RaspunsEu } from "./contApi";
 
-// „Contul meu” pe enjoytrilogy.ro: intrare cu Google sau cu cod pe e-mail (fără parolă),
+// Clubul Trilogy (contul clientului) pe enjoytrilogy.ro: intrare cu Google sau cu cod pe e-mail (fără parolă),
 // prima completare (nume, telefon), comenzile de pe site, adresele salvate, datele și ștergerea.
 
 const lei = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")} lei`;
@@ -26,7 +26,8 @@ function inapoi(): string | null {
   return u && u.startsWith("/") && !u.startsWith("//") ? u : null;
 }
 
-export function ContulMeu() {
+/** comandaActiva: butonul spre comanda meniului zilei apare doar cand comanda online e pornita. */
+export function ContulMeu({ comandaActiva = false }: { comandaActiva?: boolean }) {
   const [stare, setStare] = useState<"incarc" | "intrare" | "cont">("incarc");
   const [cont, setCont] = useState<ContClient | null>(null);
   const [orase, setOrase] = useState<string[]>([]);
@@ -74,7 +75,7 @@ export function ContulMeu() {
   if (stare === "incarc") return <div className="cs"><main className="wrap"><p className="loading">Se încarcă…</p></main></div>;
   if (stare === "intrare" || !cont) return <Intrare google={google} laIntrare={incarca} />;
   if (cont.deCompletat) return <Profil cont={cont} prima laSalvare={incarca} />;
-  return <Cont cont={cont} orase={orase} reincarca={incarca} laStergere={() => setSters(true)} />;
+  return <Cont cont={cont} orase={orase} comandaActiva={comandaActiva} reincarca={incarca} laStergere={() => setSters(true)} />;
 }
 
 // ------------------------------------------------------------------ intrarea
@@ -178,7 +179,7 @@ function Intrare({ google, laIntrare }: { google: boolean; laIntrare: () => Prom
   return (
     <div className="cs">
       <main className="wrap">
-        <h1 style={{ marginTop: 22 }}>Intră în contul tău</h1>
+        <h1 style={{ marginTop: 22 }}>Intră în Clubul Trilogy</h1>
         <p className="lead">Îți păstrăm adresele și comenzile, ca data viitoare să comanzi în câteva secunde. Nu ai nevoie de parolă.</p>
         <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
           {google && (
@@ -280,7 +281,7 @@ function Profil({ cont, prima = false, laSalvare, renunta }: { cont: ContClient;
 
 // ------------------------------------------------------------------ contul
 
-function Cont({ cont, orase, reincarca, laStergere }: { cont: ContClient; orase: string[]; reincarca: () => Promise<void>; laStergere: () => void }) {
+function Cont({ cont, orase, comandaActiva, reincarca, laStergere }: { cont: ContClient; orase: string[]; comandaActiva: boolean; reincarca: () => Promise<void>; laStergere: () => void }) {
   const [editProfil, setEditProfil] = useState(false);
   const [adresa, setAdresa] = useState<AdresaCont | "noua" | null>(null);
   const [stergere, setStergere] = useState(false);
@@ -303,7 +304,9 @@ function Cont({ cont, orase, reincarca, laStergere }: { cont: ContClient; orase:
       <main className="wrap">
         <h1 style={{ marginTop: 22 }}>Salut, {(cont.nume ?? "").split(" ")[0]}!</h1>
         <p className="lead">{cont.email}</p>
-        <a className="go" href="/trilogy-box/comanda" style={{ display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", marginTop: 8 }}>COMANDĂ MENIUL ZILEI</a>
+        {comandaActiva && (
+          <a className="go" href="/trilogy-box/comanda" style={{ display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", marginTop: 8 }}>COMANDĂ MENIUL ZILEI</a>
+        )}
 
         <div className="sec">
           <h2>Comenzile mele <small>de pe site</small></h2>

@@ -176,9 +176,9 @@ export default function Termeni() {
 
       <Sectiune titlu="11. Contul de client">
         <p>
-          Poți comanda și fără cont. Dacă îți faci cont („Contul meu”), intri cu un cod primit pe email sau cu Google, fără
+          Poți comanda și fără cont. Dacă îți faci cont („Clubul Trilogy”), intri cu un cod primit pe email sau cu Google, fără
           parolă. Răspunzi de corectitudinea datelor din cont (nume, telefon, adrese) și de accesul la adresa ta de email.
-          Contul e gratuit și îl poți șterge oricând din „Contul meu”. Putem suspenda un cont folosit abuziv (de exemplu,
+          Contul e gratuit și îl poți șterge oricând din „Clubul Trilogy”. Putem suspenda un cont folosit abuziv (de exemplu,
           comenzi false repetate).
         </p>
       </Sectiune>

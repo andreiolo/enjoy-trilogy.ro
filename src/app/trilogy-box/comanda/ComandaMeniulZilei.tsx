@@ -265,7 +265,7 @@ export function ComandaMeniulZilei() {
             {cont ? (
               <div className="who">
                 <i>{initiala(cont.nume)}</i>
-                <span><b>{cont.nume}</b><small>{telefonAscuns(cont.telefon)} · <a href="/cont" style={{ color: "var(--gold)" }}>contul meu</a></small></span>
+                <span><b>{cont.nume}</b><small>{telefonAscuns(cont.telefon)} · <a href="/cont" style={{ color: "var(--gold)" }}>Clubul Trilogy</a></small></span>
               </div>
             ) : (
               CONTURI && (
@@ -312,7 +312,7 @@ export function ComandaMeniulZilei() {
               <>
                 <label className="ck">
                   <input type="checkbox" checked={salveazaAdresa} onChange={(e) => setSalveazaAdresa(e.target.checked)} />
-                  <span>Salvează adresa în contul meu</span>
+                  <span>Salvează adresa în Clubul Trilogy</span>
                 </label>
                 {salveazaAdresa && <div className="fld"><label htmlFor="mz-et">Nume scurt pentru adresă (opțional)</label><input id="mz-et" value={eticheta} onChange={(e) => setEticheta(e.target.value)} placeholder="ex. Acasă, Birou" /></div>}
               </>
