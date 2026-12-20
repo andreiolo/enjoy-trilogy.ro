@@ -124,6 +124,8 @@ export async function plataOnlineActiva(): Promise<boolean> {
 export interface MeniulZileiOrdo {
   ok: true;
   comandaActiva?: boolean;
+  /** Comanda minimă în lei, din setările meniului zilei în ORDO (0 = fără minim). */
+  comandaMinima?: number;
   plataOnline: boolean;
   urmatoareaZiCunoscuta?: boolean;
   inchideLa: string;
