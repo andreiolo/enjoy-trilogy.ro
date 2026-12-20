@@ -55,13 +55,14 @@ export function Header() {
     ["/trilogy-box", "Trilogy Box"],
     ["/#events", "Evenimente"],
   ];
-  // Iconita din dreapta: contul clientului cand e pornit, altfel comanda de sarbatori.
-  const cont = conturi ? { href: "/cont", label: "Contul meu" } : sarbatori ? { href: "/comanda-mea", label: "Comanda mea" } : null;
+  // Butonul din dreapta: Clubul Trilogy (contul clientului), doar cand conturile sunt pornite.
+  // "Comanda mea" de la sarbatori ramane pe prima pagina, langa butonul de comanda.
+  const cont = conturi ? { href: "/cont", label: "Clubul Trilogy" } : null;
   // Pe telefon e loc pentru toate.
   const linksTelefon = [
     ...links,
     ...(sarbatori ? [["/comanda-mea", "Comanda mea"]] : []),
-    ...(conturi ? [["/cont", "Contul meu"]] : []),
+    ...(conturi ? [["/cont", "Clubul Trilogy"]] : []),
     ["/povesti-din-vale", "Povești din Vale"],
     ["/#contact", "Contact"],
   ];
@@ -100,13 +101,11 @@ export function Header() {
           {cont && (
             <a
               href={cont.href}
-              title={cont.label}
-              aria-label={cont.label}
-              className={`w-9 h-9 flex items-center justify-center rounded-full border transition-colors duration-300 ${
+              className={`px-5 py-2 text-[10px] font-bold tracking-[0.16em] uppercase rounded-full border transition-colors duration-300 ${
                 scrolled ? "border-black/10 text-[#1a1714]/60 hover:text-[var(--color-gold)] hover:border-[var(--color-gold)]" : "border-white/25 text-white/70 hover:text-white hover:border-white/60"
               }`}
             >
-              <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></svg>
+              {cont.label}
             </a>
           )}
           <a

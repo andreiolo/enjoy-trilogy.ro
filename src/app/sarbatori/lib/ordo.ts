@@ -74,7 +74,7 @@ export async function ordo(
   }
 }
 
-/** Comutatorul conturilor clientilor: CONTURI_CLIENTI_ACTIVE=true arată „Contul meu”. */
+/** Comutatorul conturilor clientilor: CONTURI_CLIENTI_ACTIVE=true arată Clubul Trilogy. */
 export function conturiActive(): boolean {
   return process.env.CONTURI_CLIENTI_ACTIVE === "true";
 }

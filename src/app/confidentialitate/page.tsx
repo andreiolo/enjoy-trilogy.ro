@@ -35,7 +35,7 @@ export default function Confidentialitate() {
             plăți. Noi nu le primim și nu le stocăm; primim doar confirmarea plății și un cod al tranzacției.
           </li>
           <li>
-            <strong>Când îți faci cont pe site</strong> („Contul meu”): adresa de email; dacă intri cu Google, primim de la
+            <strong>Când îți faci cont pe site</strong> („Clubul Trilogy”): adresa de email; dacă intri cu Google, primim de la
             Google numele, adresa de email și un identificator al contului tău Google (nu și parola). Apoi numele și
             telefonul pe care ni le dai, adresele de livrare pe care le salvezi (cel mult 5, cu observațiile pentru șofer),
             ziua și luna nașterii (doar dacă vrei să le completezi), alegerea ta privind ofertele pe email, data la care ai
@@ -100,7 +100,7 @@ export default function Confidentialitate() {
         <ul>
           <li><strong>Documentele fiscale și contabile</strong> (bonuri, facturi, evidența plăților): 10 ani, cât cere Legea contabilității nr. 82/1991.</li>
           <li><strong>Datele comenzii</strong> (nume, telefon, email, adresă, istoricul comenzilor): 3 ani de la ultima comandă, termenul general în care pot apărea reclamații sau pretenții.</li>
-          <li><strong>Contul de pe site</strong> și adresele salvate: până îl ștergi, cu butonul „Cere ștergerea datelor” din „Contul meu”.</li>
+          <li><strong>Contul de pe site</strong> și adresele salvate: până îl ștergi, cu butonul „Cere ștergerea datelor” din „Clubul Trilogy”.</li>
           <li><strong>Fișa de client pentru meniul zilei:</strong> dacă nu mai comanzi nimic timp de 24 de luni, ștergem numele, telefonul și adresele din fișă.</li>
           <li><strong>Evidența apelurilor:</strong> cât e nevoie ca să te sunăm înapoi și să organizăm comenzile zilei.</li>
           <li><strong>Adresa lăsată în formularul „Anunță-mă”:</strong> o ștergem după 31 decembrie 2026. Dacă ai bifat și ofertele, o păstrăm până îți retragi acordul.</li>
@@ -121,7 +121,7 @@ export default function Confidentialitate() {
           <li>retragerea acordului pentru oferte, oricând.</li>
         </ul>
         <p>
-          Dacă ai cont, multe le poți face singur din <Link href="/cont">Contul meu</Link>: vezi și corectezi datele,
+          Dacă ai cont, multe le poți face singur din <Link href="/cont">Clubul Trilogy</Link>: vezi și corectezi datele,
           adresele și ziua de naștere, renunți la oferte și ștergi contul. La ștergere, contul, numele, telefonul, ziua de
           naștere și adresele se șterg imediat. Comenzile și bonurile rămân, fără numele tău, pentru că legea ne obligă să
           le păstrăm pentru contabilitate. Cât ai o comandă în curs, ștergerea se poate face după ce o primești.
@@ -143,7 +143,7 @@ export default function Confidentialitate() {
         <p>
           Când intri în cont, punem un cookie strict necesar (<code>trilogy_cont</code>) care te ține conectat cel mult 180 de
           zile sau până ieși din cont. Nu e folosit pentru reclame și nu cere acordul tău, pentru că fără el contul nu poate
-          funcționa. Pe pagina „Contul meu”, butonul „Continuă cu Google” se încarcă de la Google.
+          funcționa. Pe pagina „Clubul Trilogy”, butonul „Continuă cu Google” se încarcă de la Google.
         </p>
       </Sectiune>
 
