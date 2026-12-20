@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "../sarbatori/comanda.css";
 import "./cont.css";
-import { StradaInput } from "../sarbatori/StradaInput";
+import { StradaInput, strazi as strazileLocalitatii } from "../sarbatori/StradaInput";
 import { Telefon, telefonGol, telefonProblema, telefonDeTrimis, type ValTelefon } from "../sarbatori/Telefon";
 import { api, LUNI, telefonAscuns, valTelefonDin, type AdresaCont, type ContClient, type RaspunsEu } from "./contApi";
 
@@ -370,7 +370,8 @@ function Cont({ cont, orase, comandaActiva, reincarca, laStergere }: { cont: Con
 
 function FormAdresa({ adresa, orase, inchide, laSalvare }: { adresa: AdresaCont | null; orase: string[]; inchide: () => void; laSalvare: () => Promise<void> }) {
   const [eticheta, setEticheta] = useState(adresa?.eticheta ?? "");
-  const [oras, setOras] = useState(adresa?.oras ?? orase[0] ?? "");
+  // Adresa noua: intai localitatea (fara implicita, daca sunt mai multe), apoi strada din lista ei.
+  const [oras, setOras] = useState(adresa?.oras ?? (orase.length === 1 ? orase[0] : ""));
   // Strada (cu sugestii din lista orasului) + numar/bloc; adresa salvata = "Strada, numar".
   const virgula = (adresa?.adresa ?? "").indexOf(",");
   const [strada, setStrada] = useState(virgula >= 0 ? (adresa?.adresa ?? "").slice(0, virgula).trim() : adresa?.adresa ?? "");
@@ -380,7 +381,16 @@ function FormAdresa({ adresa, orase, inchide, laSalvare }: { adresa: AdresaCont 
   const [eroare, setEroare] = useState<string | null>(null);
   const [ocupat, setOcupat] = useState(false);
 
+  // Schimbarea localitatii goleste strada daca nu exista in lista noii localitati.
+  function alegeOras(o: string) {
+    if (o === oras) return;
+    const lista = strazileLocalitatii(o);
+    if (strada && lista.length && !lista.includes(strada)) setStrada("");
+    setOras(o);
+  }
+
   async function salveaza() {
+    if (!oras) { setEroare("Alege localitatea."); return; }
     setOcupat(true);
     const corp = { eticheta, oras, adresa: text, observatii: obs };
     const r = adresa ? await api(`adrese/${adresa.id}`, "PATCH", corp) : await api("adrese", "POST", corp);
@@ -404,10 +414,16 @@ function FormAdresa({ adresa, orase, inchide, laSalvare }: { adresa: AdresaCont 
         <div className="fld" style={{ marginTop: 12 }}><label htmlFor="a-et">Nume scurt (opțional)</label><input id="a-et" value={eticheta} onChange={(e) => setEticheta(e.target.value)} placeholder="ex. Acasă, Birou" /></div>
         <div className="lbl" style={{ marginTop: 4 }}>Localitatea</div>
         <div className="towns">
-          {orase.map((o) => <button key={o} className="opt" aria-pressed={oras === o} onClick={() => setOras(o)}>{o}</button>)}
+          {orase.map((o) => <button key={o} className="opt" aria-pressed={oras === o} onClick={() => alegeOras(o)}>{o}</button>)}
         </div>
-        <div className="fld" style={{ marginTop: 14 }}><label htmlFor="a-str">Strada{oras ? ` din ${oras}` : ""}</label><StradaInput id="a-str" localitate={oras || null} value={strada} onChange={setStrada} urmatorul="a-nr" /></div>
-        <div className="fld"><label htmlFor="a-nr">Număr, bloc, scară, apartament</label><input id="a-nr" value={nr} onChange={(e) => setNr(e.target.value)} placeholder="ex. nr. 26 sau bl. 3, sc. A, ap. 12" /></div>
+        {!oras ? (
+          <p className="muted" style={{ margin: "10px 0 4px" }}>Alege întâi localitatea, apoi scrii strada.</p>
+        ) : (
+          <>
+            <div className="fld" style={{ marginTop: 14 }}><label htmlFor="a-str">Strada din {oras}</label><StradaInput id="a-str" localitate={oras} value={strada} onChange={setStrada} urmatorul="a-nr" /></div>
+            <div className="fld"><label htmlFor="a-nr">Număr, bloc, scară, apartament</label><input id="a-nr" value={nr} onChange={(e) => setNr(e.target.value)} placeholder="ex. nr. 26 sau bl. 3, sc. A, ap. 12" /></div>
+          </>
+        )}
         <div className="fld"><label htmlFor="a-obs">Observații pentru șofer (opțional)</label><input id="a-obs" value={obs} onChange={(e) => setObs(e.target.value)} placeholder="ex. interfon 3#, sună înainte" /></div>
         {eroare && <p className="err">{eroare}</p>}
         <button className="go" style={{ width: "100%" }} disabled={ocupat} onClick={salveaza}>Salvează adresa</button>
