@@ -477,7 +477,7 @@ function HartaGoogle() {
 }
 
 /* ─────────────── PAGE ─────────────── */
-/** Prima pagina (partea din browser). Bannerul de sarbatori vine gata desenat de pe server, prin `banner`. */
+/** Prima pagina (partea din browser). Bannerele (Trilogy Box, Revelion) vin gata desenate de pe server, prin `banner`. */
 export default function HomeClient({ banner }: { banner?: React.ReactNode }) {
   return (
     <>

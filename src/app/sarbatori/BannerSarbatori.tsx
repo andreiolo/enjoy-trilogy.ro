@@ -3,7 +3,8 @@ import Link from "next/link";
 import { playfair, wrap } from "../components/SiteChrome";
 import { plataOnlineActiva } from "./lib/ordo";
 
-// Bannerul de pe prima pagină, doar cu comutatorul pornit (SARBATORI_COMANDA_ACTIVA).
+// Bannerul de Revelion de pe prima pagină, doar cu comutatorul pornit (SARBATORI_ACTIV).
+// Unde stă pe pagină (sus sau sub Trilogy Box) se decide în app/page.tsx.
 const POZE = [
   { src: "/images/sarbatori/sarmale.jpg", alt: "Sarmale" },
   { src: "/images/sarbatori/platou.jpg", alt: "Platou XL" },
@@ -26,18 +27,18 @@ export async function BannerSarbatori() {
       <div className={`${wrap} relative grid items-center gap-8 py-12 sm:py-16 lg:grid-cols-[1.1fr_1fr]`}>
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-[var(--color-gold)]/50 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--color-gold)]">
-            ✦ Crăciun și Revelion
+            ✦ Revelion
           </p>
           <h2 className="mt-4 text-[34px] font-bold leading-[1.08] sm:text-[48px]" style={{ fontFamily: playfair }}>
-            Masa de sărbători,<br /><span className="italic text-[var(--color-gold)]">gătită de noi.</span>
+            Masa de Revelion,<br /><span className="italic text-[var(--color-gold)]">gătită de noi.</span>
           </h2>
           <p className="mt-4 max-w-[480px] text-[16px] leading-relaxed text-white/75">
-            Sarmale, salată de boeuf, piftie și platouri, ca acasă. Tu doar pui masa.
+            Sarmale, salată de boeuf, piftie și platouri, ca acasă. Tu doar pui masa și aștepți miezul nopții.
           </p>
           <div className="mt-5 flex flex-wrap gap-2 text-[13px] font-medium">
-            <span className="rounded-full bg-white/10 px-3.5 py-1.5">🎄 23–24 decembrie</span>
-            <span className="rounded-full bg-white/10 px-3.5 py-1.5">🥂 30–31 decembrie</span>
-            <span className="rounded-full bg-white/10 px-3.5 py-1.5">Ridicare sau livrare în Valea Jiului</span>
+            <span className="rounded-full bg-white/10 px-3.5 py-1.5">🥂 Ridicare sau livrare pe 30–31 decembrie</span>
+            <span className="rounded-full bg-white/10 px-3.5 py-1.5">Comenzi până pe 28 decembrie</span>
+            <span className="rounded-full bg-white/10 px-3.5 py-1.5">În toată Valea Jiului</span>
           </div>
           <Link
             href="/sarbatori"
