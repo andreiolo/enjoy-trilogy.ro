@@ -53,10 +53,10 @@ export const produseSarbatori: ProdusSarbatori[] = [
   {
     nume: "Piftie",
     categorie: "reci",
-    scurt: "Limpede, cu usturoi din belșug, ca în dimineața de Crăciun.",
+    scurt: "Limpede, cu usturoi din belșug, ca la bunica.",
     marimi: "porție de 400 g",
     descriere:
-      "Limpede ca sticla, din carne de porc fiartă ore în șir, cu usturoi din belșug. Se servește rece, cu un strop de oțet, ca în dimineața de Crăciun.",
+      "Limpede ca sticla, din carne de porc fiartă ore în șir, cu usturoi din belșug. Se servește rece, cu un strop de oțet, ca la bunica.",
     alergeni: "țelină",
     variante: [{ eticheta: "Porție de 400 g", pret: 35 }],
   },

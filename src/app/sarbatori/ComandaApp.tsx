@@ -572,7 +572,7 @@ export function ComandaApp() {
 function Cadru({ children, pas }: { children: React.ReactNode; pas?: Pas }) {
   return (
     <div className="cs">
-      <div className="band"><div className="wrap"><b>Bucate de sărbători</b><small>Restaurant Trilogy · Vulcan · Crăciun și Revelion</small></div></div>
+      <div className="band"><div className="wrap"><b>Bucate de sărbători</b><small>Restaurant Trilogy · Vulcan · Revelion</small></div></div>
       <main>
         <div className="wrap">
           {pas && pas <= 4 && <div className="steps" aria-hidden="true">{[1, 2, 3, 4].map((i) => <span key={i} className={i <= pas ? "on" : ""} />)}</div>}

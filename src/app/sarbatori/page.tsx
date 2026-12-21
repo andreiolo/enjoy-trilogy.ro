@@ -13,15 +13,15 @@ import { comandaActiva } from "./lib/ordo";
 // Pagina e aceeași. Un vizual nou: imaginea 1200×630 în public/images/sarbatori/ + o linie aici.
 const PREVIZUALIZARI: Record<string, { image: string; title: string; description: string }> = {
   livrare: {
-    image: "og-livrare.jpg",
+    image: "og-livrare-revelion.jpg",
     title: "Ți le aducem acasă, în toată Valea Jiului · Restaurant Trilogy",
-    description: "Bucate de sărbători livrate pe 23 și 24 decembrie. Gratuit în Vulcan, iar în restul Văii Jiului de la 120 lei. Comenzi până pe 20 decembrie.",
+    description: "Bucate de Revelion livrate pe 30 și 31 decembrie. Gratuit în Vulcan, iar în restul Văii Jiului de la 120 lei. Comenzi până pe 28 decembrie.",
   },
 };
 const IMPLICIT = {
-  image: "og-sarbatori.jpg",
-  title: "Bucate de sărbători, gata făcute de noi · Restaurant Trilogy",
-  description: "Sarmale, salate, piftie, friptură și Platoul XL. Comenzi până pe 20 decembrie, ridicare din Vulcan sau livrare în Valea Jiului.",
+  image: "og-revelion.jpg",
+  title: "Bucate de Revelion, gata făcute de noi · Restaurant Trilogy",
+  description: "Sarmale, salate, piftie, friptură și Platoul XL. Comenzi până pe 28 decembrie, ridicare din Vulcan sau livrare în Valea Jiului pe 30 și 31 decembrie.",
 };
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }): Promise<Metadata> {
@@ -30,8 +30,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const cheie = typeof p === "string" && Object.hasOwn(PREVIZUALIZARI, p) ? p : null;
   const v = cheie ? PREVIZUALIZARI[cheie] : IMPLICIT;
   return {
-    title: activ ? "Comandă bucate de sărbători · Restaurant Trilogy" : "Bucate de sărbători · Restaurant Trilogy",
-    description: "Sarmale după rețete păstrate în familie, salate și platouri pentru Crăciun și Revelion, din bucătăria noastră din Vulcan. Ridicare sau livrare în Valea Jiului.",
+    title: activ ? "Comandă bucate de Revelion · Restaurant Trilogy" : "Bucate de Revelion · Restaurant Trilogy",
+    description: "Sarmale după rețete păstrate în familie, salate și platouri pentru Revelion, din bucătăria noastră din Vulcan. Ridicare sau livrare în Valea Jiului pe 30 și 31 decembrie.",
     robots: activ ? { index: true, follow: true } : { index: false, follow: false },
     // Adresa de bază rămâne cea oficială pentru Google; og:url păstrează varianta, ca Facebook să nu o înlocuiască.
     alternates: { canonical: "https://www.enjoytrilogy.ro/sarbatori" },
@@ -76,7 +76,7 @@ function Teaser() {
           <Image src="/images/trilogy-3.jpg" alt="" fill priority sizes="100vw" className="object-cover opacity-45" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/20 to-black/80" />
           <div className={`${wrap} relative z-10 py-16 sm:py-24 text-center text-white`}>
-            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.3em] text-[var(--color-gold)]">Crăciun și Revelion</p>
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.3em] text-[var(--color-gold)]">Revelion</p>
             <h1 className="mx-auto max-w-2xl text-[34px] font-bold leading-[1.12] sm:text-[48px]" style={titlu}>
               Anul acesta, <i className="font-semibold text-[#e3c47e]">meriți o pauză de sărbători.</i>
             </h1>
@@ -95,12 +95,12 @@ function Teaser() {
             </h2>
             <p className="mt-4 text-[16px] leading-[1.8] text-[#1a1714]/70">
               Cumpărăturile din aglomerație, cozile, zilele întregi în bucătărie… Anul acesta, <b className="text-[#1a1714]">meriți o pauză de sărbători</b>.
-              Lasă-ne pe noi la cratiță. Comanzi în câteva minute, plătești online sau la noi în restaurant, iar pe 23 sau 24 decembrie
+              Lasă-ne pe noi la cratiță. Comanzi în câteva minute, plătești online sau la noi în restaurant, iar pe 30 sau 31 decembrie
               le iei de la noi ori ți le aducem acasă. Tu ai grijă doar de cei dragi.
             </p>
             <p className="mt-4 text-[16px] leading-[1.8] text-[#1a1714]/70">
               La noi, <b className="text-[#1a1714]">sarmalele se fac după o rețetă păstrată în familie de zeci de ani</b>: aceeași varză murată, aceeași carne de
-              porc cu orez, același foc mic, ore în șir, ca acasă, în ajun de Crăciun. Alături le-am pus salatele și platourile de care are nevoie o
+              porc cu orez, același foc mic, ore în șir, ca acasă. Alături le-am pus salatele și platourile de care are nevoie o
               masă de sărbători.
             </p>
 
@@ -117,7 +117,6 @@ function Teaser() {
             <h2 className="mt-14 text-[26px] font-bold text-[#1a1714]" style={titlu}>Termene și zile</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {[
-                ["Crăciun", "Comenzi până pe 20 decembrie", "Ridicare sau livrare pe 23 și 24 decembrie"],
                 ["Revelion", "Comenzi până pe 28 decembrie", "Ridicare sau livrare pe 30 și 31 decembrie"],
               ].map(([s, t, d]) => (
                 <div key={s} className="grid gap-1 rounded-2xl border border-black/[0.08] bg-white p-4">
@@ -215,7 +214,7 @@ function Teaser() {
         <div className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="text-[14px] font-semibold text-[#1a1714]">Comenzile pornesc în curând</p>
-            <p className="text-[12px] text-[#1a1714]/55">Crăciun: până pe 20 dec. · Revelion: până pe 28 dec.</p>
+            <p className="text-[12px] text-[#1a1714]/55">Revelion: comenzi până pe 28 dec.</p>
           </div>
           <a href="#anunta" className="shrink-0 rounded-full bg-[var(--color-gold)] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
             Anunță-mă

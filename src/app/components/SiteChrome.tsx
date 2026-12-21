@@ -49,7 +49,7 @@ export function Header() {
   const conturi = process.env.CONTURI_ACTIVE === "true";
   // Bara de pe laptop: doar ce cauta lumea des. Acasa = logo-ul; Povesti din Vale si Contact sunt in subsol.
   const links = [
-    ...(sarbatori ? [["/sarbatori", "Sărbători"]] : []),
+    ...(sarbatori ? [["/sarbatori", "Revelion"]] : []),
     ["/#restaurant", "Restaurant"],
     ["/#menu", "Meniu"],
     ["/trilogy-box", "Trilogy Box"],
