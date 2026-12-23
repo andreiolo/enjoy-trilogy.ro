@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Header, Footer, CookiePopup, wrap, playfair } from "../components/SiteChrome";
 import { meniuTrilogyBox, type ZiMeniu } from "./meniu-data";
+import { PauzaSarbatori } from "./PauzaSarbatori";
+import { ePauzaSarbatori } from "./pauza";
 import { TEXT_NIVEL, comandaMeniulZileiActiva, meniulZileiDinOrdo, type MeniulZileiOrdo } from "../sarbatori/lib/ordo";
 
 // Meniul vine din ORDO (azi, următoarea zi de livrare, câte meniuri mai sunt pe oraș):
@@ -123,6 +125,9 @@ export default async function TrilogyBoxPage() {
   // Fără ORDO (sau fără meniu publicat) rămâne meniul scris în meniu-data.ts.
   const deAziStatic = meniu.find((z) => z.data === today) ?? null;
   const saptamana = m?.saptamana ?? [];
+  // Pauza de sărbători: urarea și programul sus; meniul apare sub ele doar dacă e publicat pentru ziua revenirii.
+  const pauza = ePauzaSarbatori(m);
+  const arataMeniul = !pauza || Boolean(zi && zi.ziua > today);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -163,8 +168,10 @@ export default async function TrilogyBoxPage() {
           />
         )}
 
+        {pauza && <PauzaSarbatori />}
+
         {/* MENIUL DE AZI */}
-        <section className="bg-[#f7f3eb]">
+        {arataMeniul && <section className="bg-[#f7f3eb]">
           <div className={`${wrap} py-10 sm:py-14`}>
             <div className="max-w-xl">
               <p className="text-[11px] tracking-[0.22em] uppercase text-[#8a6a25] font-semibold mb-1.5">
@@ -256,13 +263,13 @@ export default async function TrilogyBoxPage() {
               </p>
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* BINE DE ȘTIUT */}
         <section className="border-b border-black/[0.07]">
           <div className={`${wrap} py-10`}>
             <div className="max-w-xl">
-              <h2 className="text-[22px] sm:text-[26px] font-bold mb-4" style={{ fontFamily: playfair }}>Bine de știut</h2>
+              <h2 className="text-[22px] sm:text-[26px] font-bold mb-4" style={{ fontFamily: playfair }}>{pauza ? "Bine de știut, când revenim" : "Bine de știut"}</h2>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   ...(comandaOnline && minim > 0 ? [[`${minim} lei`, "comanda minimă"]] : []),
@@ -294,7 +301,7 @@ export default async function TrilogyBoxPage() {
         </section>
 
         {/* SĂPTĂMÂNA */}
-        {saptamana.some((z) => z.feluri.length > 0) && (
+        {arataMeniul && saptamana.some((z) => z.feluri.length > 0) && (
           <section className="py-12 sm:py-14">
             <div className={wrap}>
               <h2 className="text-[24px] sm:text-[30px] font-bold mb-5" style={{ fontFamily: playfair }}>

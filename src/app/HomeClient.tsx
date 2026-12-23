@@ -48,10 +48,10 @@ function Hero() {
 }
 
 /* ─────────────── 3 CARDS ─────────────── */
-function CardsSection() {
+function CardsSection({ pauza }: { pauza: boolean }) {
   const cards = [
     { href: "#menu",       image: "/images/trilogy-3.jpg", title: "Restaurant", desc: "Mâncare gătită cu pasiune, într-un ambient cald.", cta: "Vezi meniul" },
-    { href: "#box",        image: "/images/trilogy-2.jpg", title: "Meniul Zilei", desc: "Trilogy Box — mâncare caldă, gata de livrare.", cta: "Vezi Trilogy Box" },
+    { href: "#box",        image: "/images/trilogy-2.jpg", title: "Meniul Zilei", desc: pauza ? "În pauză de sărbători. Revine luni, 4 ianuarie." : "Trilogy Box — mâncare caldă, gata de livrare.", cta: "Vezi Trilogy Box" },
     { href: "#events",     image: "/images/trilogy-4.jpg", title: "Evenimente", desc: "Cadrul perfect pentru ocazii care contează.",       cta: "Vezi detalii" },
   ];
 
@@ -478,14 +478,14 @@ function HartaGoogle() {
 
 /* ─────────────── PAGE ─────────────── */
 /** Prima pagina (partea din browser). Bannerele (Trilogy Box, Revelion) vin gata desenate de pe server, prin `banner`. */
-export default function HomeClient({ banner }: { banner?: React.ReactNode }) {
+export default function HomeClient({ banner, pauza = false }: { banner?: React.ReactNode; pauza?: boolean }) {
   return (
     <>
       <Header />
       <main>
         <Hero />
         {banner}
-        <CardsSection />
+        <CardsSection pauza={pauza} />
 
         <Divider />
 
